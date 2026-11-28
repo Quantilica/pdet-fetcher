@@ -16,8 +16,39 @@ _PDET_FTP_TIMEOUT = 60.0
 
 _list_files_cache: dict[str, list[dict]] = {}
 
+# Quantos exemplos (linhas ou nomes) os avisos de descoberta citam.
+_MAX_EXAMPLES = 5
+
+_LIST_LINE_RE = re.compile(
+    r"^(\d{2}-\d{2}-\d{2}) +(\d{2}:\d{2})(AM|PM) +(<DIR>|\d+) +(.*)$"
+)
+
+
+class ListingError(RuntimeError):
+    """A descoberta não produziu o que a fonte tem de ter (formato ou nomes novos).
+
+    Lista vazia por mudança de formato do servidor ou de nome dos arquivos não é
+    "não há dados": é falha, e quem lista (``plugin``) a conta como erro.
+    """
+
+
 # AttributeError handles the case where ftp.sock is None after a silent connection drop.
 _FTP_ERRORS = FTP_TRANSIENT_ERRORS + (AttributeError,)
+
+# Falhas de descoberta de um dataset (``ListingError``, recusa do servidor como o 550,
+# erros de rede já esgotados): quem lista decide se aborta ou conta o erro.
+LISTING_FAILURES: tuple[type[BaseException], ...] = (
+    ListingError,
+    ftplib.Error,
+    *_FTP_ERRORS,
+)
+
+# Datasets de cada grupo do plugin, na ordem em que são listados.
+GROUP_DATASETS: dict[str, tuple[str, ...]] = {
+    "caged": ("caged", "caged-ajustes"),
+    "caged-2020": ("caged-2020-exc", "caged-2020-for", "caged-2020-mov"),
+    "rais": ("rais-estabelecimentos", "rais-vinculos"),
+}
 
 
 def connect(attempts: int = 3) -> ftplib.FTP:
@@ -38,6 +69,38 @@ def connect(attempts: int = 3) -> ftplib.FTP:
         max_delay=30.0,
         jitter=1.0,
     )
+
+
+def _parse_list_line(line: str, directory: str) -> dict | None:
+    """Interpreta uma linha do ``LIST`` (estilo DOS) ou devolve ``None``.
+
+    ``None`` quer dizer linha fora do formato (inclusive data impossível): quem
+    chama conta e avisa, nada é descartado em silêncio.
+    """
+    m = _LIST_LINE_RE.match(line)
+    if not m:
+        return None
+    date, time_, am_pm, size_text, name = m.groups()
+    try:
+        datetime = dt.datetime.strptime(f"{date} {time_}{am_pm}", "%m-%d-%y %I:%M%p")
+    except ValueError:
+        return None
+    size = None if size_text == "<DIR>" else int(size_text)
+    name = name.strip()
+    try:
+        extension = name.rsplit(".", maxsplit=1)[1]
+    except IndexError:
+        extension = None
+    full_path = f"{directory}/{name}".replace("//", "/")
+    return {
+        "id": name,
+        "url": full_path,
+        "datetime": datetime,
+        "size": size,
+        "name": name,
+        "extension": extension,
+        "full_path": full_path,
+    }
 
 
 def list_files(directory: str) -> list[dict]:
@@ -84,48 +147,32 @@ def list_files(directory: str) -> list[dict]:
             if attempt >= 2:
                 raise
 
-    # parse files' date, size and name
-    def parse_line(line):
-        m = re.match(
-            r"^(\d{2}-\d{2}-\d{2}) +(\d{2}:\d{2})(AM|PM) +(<DIR>|\d+) +(.*)$",
-            line,
-        )
-        if m:
-            date, time, am_pm, size, name = m.groups()
-            # parse datetime
-            datetime = dt.datetime.strptime(
-                f"{date} {time}{am_pm}",
-                "%m-%d-%y %I:%M%p",
-            )
-            # parse size
-            if size == "<DIR>":
-                size = None
-            else:
-                size = int(size)
-            # parse name
-            name = name.strip()
-            try:
-                extension = name.rsplit(".", maxsplit=1)[1]
-            except IndexError:
-                extension = None
-            file = {
-                "id": name,
-                "url": f"{directory}/{name}".replace("//", "/"),
-                "datetime": datetime,
-                "size": size,
-                "name": name,
-                "extension": extension,
-                "full_path": f"{directory}/{name}".replace("//", "/"),
-            }
-            return file
+    files: list[dict] = []
+    unparsed: list[str] = []
+    for line in ftp_lines:
+        if not line.strip():
+            continue
+        file = _parse_list_line(line, directory)
+        if file is None:
+            unparsed.append(line)
         else:
-            return None
-
-    files = []
-    for f in ftp_lines:
-        file = parse_line(f)
-        if file:
             files.append(file)
+
+    if unparsed:
+        logger.warning(
+            "%s: %d de %d linha(s) da listagem fora do formato esperado "
+            "(ignoradas); exemplos: %s",
+            directory,
+            len(unparsed),
+            len(unparsed) + len(files),
+            "; ".join(repr(x) for x in unparsed[:_MAX_EXAMPLES]),
+        )
+    if unparsed and not files:
+        raise ListingError(
+            f"{directory}: a listagem tem {len(unparsed)} linha(s), nenhuma no "
+            "formato esperado (o servidor mudou o formato do LIST?); "
+            f"exemplos: {'; '.join(repr(x) for x in unparsed[:_MAX_EXAMPLES])}"
+        )
 
     _list_files_cache[directory] = files
     return files
@@ -249,11 +296,19 @@ def _get_group_meta(m: re.Match, variation: dict) -> dict:
 def _list_variation_files(variation: dict) -> Generator[dict, None, None]:
     ftp_path = variation["path"]
     if variation["dir_pattern"]:
+        listed = list_files(ftp_path)
         date_dirs = _get_date_dirs(
-            fi=list_files(ftp_path),
+            fi=listed,
             dir_pattern=variation["dir_pattern"],
             dir_pattern_groups=variation["dir_pattern_groups"],
         )
+        if listed and not date_dirs:
+            raise ListingError(
+                f"{ftp_path}: {len(listed)} entrada(s) na listagem, nenhum "
+                "diretório de data reconhecido (padrão "
+                f"{variation['dir_pattern']!r}); exemplos: "
+                + "; ".join(f["name"] for f in listed[:_MAX_EXAMPLES])
+            )
         for date_dir_meta in date_dirs:
             yield from _list_date_dir_files(
                 ftp_path=ftp_path,
@@ -267,6 +322,50 @@ def _list_variation_files(variation: dict) -> Generator[dict, None, None]:
         yield from (f | {"year": None, "group": variation["group"]} for f in files)
 
 
+# Padrões de nome conhecidos de qualquer dataset (dados e documentação): um arquivo
+# que não casa com nenhum deles é nome novo, que a descoberta ignoraria.
+_NOMES_CONHECIDOS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(v["fn_pattern"]) for ds in datasets.values() for v in ds["variations"]
+) + tuple(re.compile(d["fn_pattern"]) for d in docs.values())
+
+# diretório -> nomes de arquivo que nenhum padrão conhecido reconhece, vistos desde o
+# último ``warn_unrecognized_names``.
+_unrecognized: dict[str, set[str]] = {}
+
+
+def _note_unrecognized(file: dict) -> None:
+    """Guarda o arquivo que nenhum padrão de nome (de nenhum dataset) reconhece."""
+    if file.get("size") is None:  # diretório
+        return
+    name = str(file["name"])
+    if any(p.match(name.lower()) or p.match(name) for p in _NOMES_CONHECIDOS):
+        return  # é de outro dataset do mesmo diretório, ou documentação
+    directory = str(file.get("full_path", name)).rsplit("/", 1)[0]
+    _unrecognized.setdefault(directory, set()).add(name)
+
+
+def warn_unrecognized_names() -> int:
+    """Avisa (WARNING) os nomes de arquivo que nenhum padrão conhecido reconhece.
+
+    Um arquivo novo ou renomeado na fonte seria descartado pela descoberta; aqui ele
+    aparece, por diretório, com a contagem e até ``_MAX_EXAMPLES`` exemplos. Limpa o
+    que foi visto e devolve quantos nomes avisou.
+    """
+    total = 0
+    for directory in sorted(_unrecognized):
+        names = sorted(_unrecognized[directory])
+        total += len(names)
+        logger.warning(
+            "%s: %d arquivo(s) com nome que nenhum padrão conhecido reconhece "
+            "(fora do catálogo); exemplos: %s",
+            directory,
+            len(names),
+            "; ".join(names[:_MAX_EXAMPLES]),
+        )
+    _unrecognized.clear()
+    return total
+
+
 def _get_variation_files_metadata(variation: dict) -> Generator[dict, None, None]:
     for file in _list_variation_files(variation=variation):
         m = re.match(
@@ -276,13 +375,32 @@ def _get_variation_files_metadata(variation: dict) -> Generator[dict, None, None
         if m:
             group_meta = _get_group_meta(m, variation=variation)
             yield file | group_meta
+        else:
+            _note_unrecognized(file)
 
 
 def _list_dataset_files(dataset: str) -> Generator[dict, None, None]:
+    """Lista os arquivos do dataset em todas as variações.
+
+    Levanta ``ListingError`` ao fim se nenhuma variação produziu arquivo algum:
+    dataset conhecido sem arquivo é nome ou formato que mudou, não "não há dados".
+    """
+    found = 0
     for variation in datasets[dataset]["variations"]:
         variation = variation | {"group": dataset}
         for f in _get_variation_files_metadata(variation=variation):
+            found += 1
             yield f | {"dataset": dataset, "group": dataset}
+    if found == 0:
+        raise ListingError(
+            f"dataset {dataset}: nenhum arquivo reconhecido nas listagens de "
+            + ", ".join(sorted({v["path"] for v in datasets[dataset]["variations"]}))
+        )
+
+
+def list_dataset(dataset: str) -> list[dict]:
+    """Lista, de uma vez, os arquivos de um dataset (``ListingError`` se vazio)."""
+    return list(_list_dataset_files(dataset))
 
 
 def _doc_entry(file: dict, dataset: str) -> dict:

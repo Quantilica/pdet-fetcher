@@ -11,6 +11,7 @@ logger = get_logger(__name__)
 
 
 from .fetch import (
+    ListingError,
     connect,
     list_caged,
     list_caged_2020,
@@ -31,6 +32,7 @@ except ImportError:
     extract_columns_for_dataset = None
 
 __all__ = [
+    "ListingError",
     "__version__",
     "connect",
     "list_caged",

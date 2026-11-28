@@ -7,12 +7,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+- `fetch`: `ListingError` (descoberta que não produziu o que a fonte tem de ter), `list_dataset(dataset)`, `warn_unrecognized_names()` e `GROUP_DATASETS`.
+- `plugin`: `list_group(grupo)` devolve as entradas e as falhas de descoberta do grupo, dataset a dataset.
+
 ### Alterado
 - `read_rais` e `read_caged` leem o CSV por `quantilica.analytics.reader.read_csv_resilient` (com o encoding de cada formato, explícito), em vez de `pl.read_csv`. A saída não muda (teste contra um golden da leitura anterior); a leitura passa a remover bytes nulos de arquivos malformados.
 - CI e infraestrutura alinhados ao template (fetcher-template v0.2.1).
 
 ### Corrigido
 - CI: o pyproject declara o PyPI antes do índice Quantilica (`[[tool.uv.index]]`), e o workflow perde `--index` e `--index-strategy`. Com a estratégia padrão `first-index`, o `uv sync` só consulta o índice para o que não está no PyPI (`quantilica-analytics`) e deixa de receber o 503 intermitente que o GitHub Pages devolve a caminhos inexistentes.
+- `fetch`/`plugin`: mudança de formato da listagem do FTP ou de nome de arquivo deixa de virar lista vazia com saída 0. (1) Linha do `LIST` fora do formato (e data impossível, que antes dava `ValueError`) é contada e vai a WARNING com a contagem e até cinco exemplos; listagem em que nenhuma linha tem o formato esperado levanta `ListingError`. (2) Nome de arquivo que nenhum padrão conhecido reconhece (de nenhum dataset nem de documentação; os nomes de outro dataset do mesmo diretório e os documentos não contam) vai a WARNING por diretório, com a contagem e até cinco exemplos. (3) Dataset que termina sem nenhum arquivo reconhecido, e diretórios de data que a listagem não traz mais no formato esperado, são falha de descoberta (`ListingError`), assim como o diretório recusado pelo servidor (550) ou a rede que esgotou as tentativas, dataset a dataset: a falha de um não derruba os demais. No `sync` direto vira o erro `descoberta:<dataset>` no resultado e no `--summary-json` (sai 3 se algo baixou e 1 se nada baixou). No `check`, vira um item `skip-unavailable` com motivo `listing-error` (a causa em `entry["error"]` e `entry["error_class"]`), o `check` sai 0 e grava o plano dos demais; o `sync --from-plan` (`quantilica-cli` 0.30.1) conta o item como erro. `pdet_list_datasets` levanta `ListingError` se algum dataset do grupo falhou.
 
 ## [0.11.0] - 2026-11-14
 

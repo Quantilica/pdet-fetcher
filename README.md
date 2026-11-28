@@ -94,6 +94,13 @@ Subcommands:
 
 `DATASET` em `columns` aceita: `rais-vinculos`, `rais-estabelecimentos`, `caged`, `caged-ajustes`, `caged-2020`.
 
+### Falha de descoberta
+
+O catálogo vem da listagem do FTP. Mudança de formato da listagem ou de nome de arquivo deixaria um dataset vazio, e isso é falha, não ausência de dados:
+
+- Linhas do `LIST` fora do formato esperado e nomes de arquivo que nenhum padrão conhecido reconhece (nem de dados, nem de documentação) saem em WARNING, com a contagem e até cinco exemplos.
+- Dataset que fica sem nenhum arquivo reconhecido, diretórios de data que mudaram de nome, listagem em que nenhuma linha tem o formato esperado ou diretório recusado pelo servidor são falhas de descoberta do dataset. No `sync` direto, cada uma é um erro `descoberta:<dataset>` (saída 3 se algo baixou, 1 se nada baixou), e os demais datasets seguem. No `check`, a falha vira um item `skip-unavailable` com motivo `listing-error` no plano (o `check` sai 0); o `sync --from-plan` do host (`quantilica-cli` 0.30.1 ou mais novo) conta o item como erro.
+
 ---
 
 ## Converter para o lake Parquet

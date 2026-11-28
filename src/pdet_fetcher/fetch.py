@@ -324,9 +324,17 @@ def _list_variation_files(variation: dict) -> Generator[dict, None, None]:
 
 # Padrões de nome conhecidos de qualquer dataset (dados e documentação): um arquivo
 # que não casa com nenhum deles é nome novo, que a descoberta ignoraria.
-_NOMES_CONHECIDOS: tuple[re.Pattern[str], ...] = tuple(
-    re.compile(v["fn_pattern"]) for ds in datasets.values() for v in ds["variations"]
-) + tuple(re.compile(d["fn_pattern"]) for d in docs.values())
+# Comunicados em HTML ficam nos diretórios de ano; não são baixados (os padrões de
+# documentação do ``meta`` não os incluem), mas também não são "nome novo".
+_NOMES_CONHECIDOS: tuple[re.Pattern[str], ...] = (
+    tuple(
+        re.compile(v["fn_pattern"])
+        for ds in datasets.values()
+        for v in ds["variations"]
+    )
+    + tuple(re.compile(d["fn_pattern"]) for d in docs.values())
+    + (re.compile(r"^.*\.(htm|html)$"),)
+)
 
 # diretório -> nomes de arquivo que nenhum padrão conhecido reconhece, vistos desde o
 # último ``warn_unrecognized_names``.

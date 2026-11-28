@@ -181,6 +181,23 @@ def test_nome_novo_avisa_contagem_e_exemplos_sem_barulho_dos_conhecidos(
     assert fetch.warn_unrecognized_names() == 0  # limpou
 
 
+def test_comunicado_html_real_nao_e_nome_novo(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    nome = "Comunicado - Microdados RAIS 2024  Ministério do Trabalho e Emprego.htm"
+    listing = _listagem()
+    listing[f"{_ROOT}/2025/202501"] += [
+        _entry(nome, 7, f"{_ROOT}/2025/202501"),
+        _entry("pagina.HTML", 8, f"{_ROOT}/2025/202501"),
+    ]
+    _com_listagem(monkeypatch, listing)
+    for ds in ("caged-2020-exc", "caged-2020-for", "caged-2020-mov"):
+        fetch.list_dataset(ds)
+    with caplog.at_level(logging.WARNING):
+        assert fetch.warn_unrecognized_names() == 0
+    assert _avisos(caplog) == []
+
+
 def test_listagem_normal_nao_avisa(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

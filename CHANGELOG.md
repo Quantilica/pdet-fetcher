@@ -5,7 +5,7 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [0.12.0] - 2026-11-28
 
 ### Adicionado
 - `fetch`: `ListingError` (descoberta que não produziu o que a fonte tem de ter), `list_dataset(dataset)`, `warn_unrecognized_names()` e `GROUP_DATASETS`.

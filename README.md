@@ -1,6 +1,6 @@
 # pdet-fetcher: Microdados de emprego e trabalho da PDET
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square) ![Python](https://img.shields.io/badge/python-3.10+-blue.svg?style=flat-square)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square) ![Python](https://img.shields.io/badge/python-3.12+-blue.svg?style=flat-square)
 
 > Ferramenta para coletar, processar e analisar microdados de emprego e trabalho do Brasil diretamente da **PDET** (Plataforma de Disseminação de Estatísticas do Trabalho).
 
@@ -39,7 +39,7 @@ Os microdados da PDET vêm em formatos legados (7z, ZIP) com características es
 **Conversão de tipos**: Transforma strings em números, booleanos e categóricas  
 **Correção de dados**: Fixa CSVs ragged, trata valores faltantes  
 **Performance**: Usa [Polars](https://pola.rs/) para processamento rápido  
-**Sem dependências pesadas**: Apenas `polars` e `tqdm`
+**Base leve**: Apenas `quantilica-core` na instalação padrão, com `polars` e `quantilica-analytics` opcionais no extra `analysis`
 
 ---
 
@@ -75,24 +75,29 @@ winget install 7zip.7zip         # Windows (adicione a pasta do 7-Zip ao PATH)
 
 ## CLI
 
-O pacote instala o comando `pdet-fetcher` (também acessível via `python -m pdet_fetcher`) com cinco subcomandos:
+O pacote instala o comando `pdet-fetcher` (também acessível via `python -m pdet_fetcher`) com seis subcomandos:
 
 ```text
 pdet-fetcher <subcommand> [args]
 
 Subcommands:
-  sync     [DATASETS...] [-o DIR]   Sincroniza RAIS e CAGED (dados + docs). Sem
-                                    DATASETS, baixa rais, caged e caged-2020.
-  list     [-o DIR]                 Lista no FTP o que ainda falta baixar
-  convert  -i DATA_DIR [--lake DIR] [--dataset NOME]... [--force]
+  sync     [GROUPS...] [-o DIR] [--workers N] [--dry-run] [--from-plan FILE] [--force] [--summary-json FILE]
+                                    Sincroniza RAIS e CAGED (dados + docs). Sem
+                                    GROUPS, baixa rais, caged e caged-2020.
+                                    Padrão de -o: /data/pdet.
+  check    [GROUPS...] [-o DIR] [--workers N] [--json] [--out FILE]
+                                    Compara remoto vs. local e gera plano de download
+  list     [--verbose]              Lista todas as entradas disponíveis no catálogo remoto do FTP
+  convert  [-i DATA_DIR] [--lake DIR] [--dataset NOME]... [--force]
                                     Converte os arquivos baixados para o lake Parquet
+                                    (padrão de -i: /data/pdet; --lake: QUANTILICA_LAKE_DIR)
   columns  DATASET -i DATA_DIR [-o OUT_DIR]
                                     Extrai os nomes de colunas de cada arquivo
-  pipeline [DATASETS...] [-o DIR] [--lake DIR]
+  pipeline [GROUPS...] [-o DIR] [--lake DIR] [--workers N] [--dry-run] [--summary-json FILE]
                                     Pipeline completo: sync -> convert
 ```
 
-`DATASET` em `columns` aceita: `rais-vinculos`, `rais-estabelecimentos`, `caged`, `caged-ajustes`, `caged-2020`.
+`GROUPS` em `sync`, `check` e `pipeline` aceita: `rais`, `caged`, `caged-2020` (use `check` para verificar o que ainda falta baixar). `DATASET` em `columns` aceita: `rais-vinculos`, `rais-estabelecimentos`, `caged`, `caged-ajustes`, `caged-2020`.
 
 ### Falha de descoberta
 
@@ -178,30 +183,24 @@ duckdb.sql("""
 pdet-fetcher sync -o ./dados
 ```
 
-Equivalente em Python:
+Listando os catálogos remotos em Python (para baixar em paralelo com controle de manifesto e retomada, use `quantilica pdet sync` / `pdet-fetcher sync` ou `FtpClient` de `quantilica.core.ftp`):
 
 ```python
-from pathlib import Path
 from pdet_fetcher import (
-    connect,
-    fetch_rais,
-    fetch_rais_docs,
-    fetch_caged,
-    fetch_caged_docs,
-    fetch_caged_2020,
-    fetch_caged_2020_docs,
+    list_caged,
+    list_caged_2020,
+    list_caged_2020_docs,
+    list_caged_docs,
+    list_rais,
+    list_rais_docs,
 )
 
-ftp = connect()
-try:
-    fetch_rais(ftp=ftp, dest_dir=Path("./dados"))
-    fetch_rais_docs(ftp=ftp, dest_dir=Path("./dados"))
-    fetch_caged(ftp=ftp, dest_dir=Path("./dados"))
-    fetch_caged_docs(ftp=ftp, dest_dir=Path("./dados"))
-    fetch_caged_2020(ftp=ftp, dest_dir=Path("./dados"))
-    fetch_caged_2020_docs(ftp=ftp, dest_dir=Path("./dados"))
-finally:
-    ftp.close()
+rais_entries = list(list_rais())
+rais_docs = list(list_rais_docs())
+caged_entries = list(list_caged())
+caged_docs = list(list_caged_docs())
+novo_caged_entries = list(list_caged_2020())
+novo_caged_docs = list(list_caged_2020_docs())
 ```
 
 ### Ler dados RAIS
@@ -221,8 +220,8 @@ print(df.head())
 
 # Explorar: Qual é o setor com mais empregados?
 top_setores = (
-    df.group_by("cnae_setor")
-    .agg(pl.col("id_vinculo").count().alias("n_vinculos"))
+    df.group_by("cnae_2_subclasse")
+    .agg(pl.len().alias("n_vinculos"))
     .sort("n_vinculos", descending=True)
     .head(10)
 )
@@ -256,9 +255,8 @@ df_mov = read_caged(
 
 # Analisar: saldo de emprego por UF
 saldo = (
-    df_mov.with_columns(saldo=pl.col("admissoes") - pl.col("demissoes"))
-    .group_by("uf")
-    .agg(pl.col("saldo").sum())
+    df_mov.group_by("id_uf")
+    .agg(pl.col("saldo_movimento").sum().alias("saldo"))
     .sort("saldo", descending=True)
 )
 
@@ -279,7 +277,7 @@ dfs = []
 for ano in anos:
     df = read_rais(
         filepath=Path(f"dados/rais_{ano}_vinculos.csv"), year=ano, dataset="vinculos"
-    )
+    ).with_columns(ano=pl.lit(ano))
     dfs.append(df)
 
 # Concatenar e analisar série temporal
@@ -287,7 +285,7 @@ df_completo = pl.concat(dfs)
 
 evolucao = (
     df_completo.group_by("ano")
-    .agg(total_vinculos=pl.col("id_vinculo").count())
+    .agg(total_vinculos=pl.len())
     .sort("ano")
 )
 
@@ -331,7 +329,7 @@ print(evolucao)
 - **Ajustes**: Correções de dados fora do prazo
 - **Movimentações**: Admissões, demissões e outras movimentações
 
-**Períodos**: 1985 até dezembro de 2019
+**Períodos**: 2007-01 a 2019-12 (`caged`) e 2002 a 2019-12 (`caged-ajustes`)
 
 **Caso de uso**:
 - Indicadores conjunturais de emprego (saldo de vagas)
@@ -372,10 +370,10 @@ print(evolucao)
 ```
 src/pdet_fetcher/
 ├── __init__.py        # Re-exports da API pública
-├── cli.py             # CLI nativa (sync / list / convert / columns / pipeline)
+├── cli.py             # Wrapper standalone para plugin.app (sync / check / list / convert / columns / pipeline)
 ├── __main__.py        # Entry point para `python -m pdet_fetcher`
 ├── plugin.py          # Plugin Typer para quantilica-cli
-├── fetch.py           # Conexão FTP, listagem e download
+├── fetch.py           # Conexão FTP e listagem
 ├── reader.py          # Leitura e tipagem dos CSVs
 ├── wrangling.py       # convert_rais, convert_caged, extract_columns_for_dataset
 ├── lake.py            # converter para o lake Parquet (convert / pipeline)
@@ -388,7 +386,7 @@ src/pdet_fetcher/
 
 ```
 FTP (ftp.mtps.gov.br)
-    ↓  fetch_*
+    ↓  quantilica pdet sync / FtpClient
 arquivos compactados (.7z, .zip)
     ↓  convert_* (chama 7z para extrair)
 CSVs (latin-1 ou utf-8, separador detectado)
@@ -406,21 +404,21 @@ lake Parquet particionado (ano=/mes=/regiao=)
 
 ## API pública
 
-Todas estas funções são importáveis diretamente de `pdet_fetcher`:
+Todas estas funções são importáveis diretamente de `pdet_fetcher` (downloads são executados pela CLI `quantilica pdet sync` / `FetcherApp`):
 
 | Função | Descrição |
 |---|---|
 | `connect()` | Conecta ao FTP da PDET (`ftp.mtps.gov.br`). |
-| `list_rais(ftp)` / `list_rais_docs(ftp)` | Lista arquivos RAIS / docs. |
-| `list_caged(ftp)` / `list_caged_docs(ftp)` | Lista CAGED clássico / docs. |
-| `list_caged_2020(ftp)` / `list_caged_2020_docs(ftp)` | Lista Novo CAGED / docs. |
-| `fetch_rais(ftp, dest_dir)` / `fetch_rais_docs(...)` | Baixa RAIS / docs. |
-| `fetch_caged(ftp, dest_dir)` / `fetch_caged_docs(...)` | Baixa CAGED clássico / docs. |
-| `fetch_caged_2020(ftp, dest_dir)` / `fetch_caged_2020_docs(...)` | Baixa Novo CAGED / docs. |
+| `list_rais()` / `list_rais_docs()` | Lista arquivos RAIS / docs. |
+| `list_caged()` / `list_caged_docs()` | Lista CAGED clássico / docs. |
+| `list_caged_2020()` / `list_caged_2020_docs()` | Lista Novo CAGED / docs. |
 | `convert_rais(data_dir, dest_dir)` | Descompacta e grava RAIS em Parquet. |
 | `convert_caged(data_dir, dest_dir)` | Descompacta e grava CAGED em Parquet. |
 | `extract_columns_for_dataset(...)` | Extrai os nomes de coluna de cada arquivo do dataset. |
-| `pdet_fetcher.lake.converter.convert(input_dir, lake_dir, datasets=None, force=False)` | Converte os arquivos baixados para o lake Parquet e devolve `converted`, `skipped` e `errors`. |
+
+Conversão para o lake Hive em `pdet_fetcher.lake` (`from pdet_fetcher.lake import converter`):
+
+- `converter.convert(input_dir, lake_dir, *, datasets=None, force=False)` — Converte os arquivos baixados para o lake Parquet e devolve `ConvertResult` (`converted`, `skipped` e `errors`). Note que `datasets` e `force` são argumentos apenas nomeados (*keyword-only*).
 
 Funções de leitura de baixo nível em `pdet_fetcher.reader`:
 
@@ -443,8 +441,8 @@ from pdet_fetcher.reader import read_rais
 df = read_rais(Path("rais_2023_vinculos.csv"), year=2023, dataset="vinculos")
 
 top_setores = (
-    df.group_by("cnae_secao")
-    .agg(pl.col("id_vinculo").count().alias("empregos"))
+    df.group_by("cnae_2_subclasse")
+    .agg(pl.len().alias("empregos"))
     .sort("empregos", descending=True)
 )
 
@@ -468,8 +466,8 @@ df = pl.concat(
 )
 
 evolucao = df.group_by("ano").agg(
-    empregos=pl.col("id_vinculo").count(),
-    salario_medio=pl.col("vl_remun_medio_nominal").mean(),
+    empregos=pl.len(),
+    salario_medio=pl.col("valor_remuneracao_media").mean(),
 )
 
 print(evolucao.sort("ano"))
@@ -493,10 +491,9 @@ df = pl.concat(
 )
 
 saldo_mensal = (
-    df.with_columns(saldo=(pl.col("admissoes") - pl.col("demissoes")))
-    .group_by("competencia")
-    .agg(saldo_total=pl.col("saldo").sum())
-    .sort("competencia")
+    df.group_by("competencia_movimentacao")
+    .agg(saldo_total=pl.col("saldo_movimento").sum())
+    .sort("competencia_movimentacao")
 )
 
 print(saldo_mensal)
@@ -511,12 +508,12 @@ from pdet_fetcher.reader import read_rais
 df = read_rais(Path("rais_2023_vinculos.csv"), year=2023, dataset="vinculos")
 
 diferenca = (
-    df.group_by(["cnae_secao", "ind_sexo_trabalhador"])
+    df.group_by(["cnae_2_subclasse", "sexo"])
     .agg(
-        salario_medio=pl.col("vl_remun_medio_nominal").mean(),
-        qtd_pessoas=pl.col("id_vinculo").count(),
+        salario_medio=pl.col("valor_remuneracao_media").mean(),
+        qtd_pessoas=pl.len(),
     )
-    .sort(["cnae_secao", "ind_sexo_trabalhador"])
+    .sort(["cnae_2_subclasse", "sexo"])
 )
 
 print(diferenca)

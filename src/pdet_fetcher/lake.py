@@ -292,18 +292,20 @@ class LakeConverter:
             ),
             force=force,
         )
-        for path in files:
-            try:
-                written = self._write(writer, spec, path)
-            except (LakeError, OSError, zipfile.BadZipFile, duckdb.Error) as exc:
-                message = str(exc).strip()
-                first_line = message.splitlines()[0] if message else repr(exc)
-                result.errors.append(f"{path.name}: {first_line}")
-                continue
-            if written.status == "skipped":
-                result.skipped += 1
-            else:
-                result.converted += 1
+        # Uma conexão DuckDB por dataset (``LakeWriter.session()``), não por arquivo.
+        with writer.session():
+            for path in files:
+                try:
+                    written = self._write(writer, spec, path)
+                except (LakeError, OSError, zipfile.BadZipFile, duckdb.Error) as exc:
+                    message = str(exc).strip()
+                    first_line = message.splitlines()[0] if message else repr(exc)
+                    result.errors.append(f"{path.name}: {first_line}")
+                    continue
+                if written.status == "skipped":
+                    result.skipped += 1
+                else:
+                    result.converted += 1
 
     @staticmethod
     def _write(writer: LakeWriter, spec: DatasetSpec, path: Path):

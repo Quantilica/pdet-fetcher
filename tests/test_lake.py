@@ -198,6 +198,27 @@ def test_convert_writes_hive_layout(raw: Path, lake: Path) -> None:
     assert (vinculos / "_dataset.json").is_file()
 
 
+def test_convert_opens_one_duckdb_connection_per_dataset(
+    raw: Path, lake: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import duckdb
+
+    opened: list[int] = []
+    real = duckdb.connect
+
+    def spy(*args, **kwargs):
+        opened.append(1)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(duckdb, "connect", spy)
+
+    result = converter.convert(raw, lake)
+
+    assert (result.converted, result.errors) == (7, [])
+    # Sem sessão seriam 7 (uma por arquivo); com ela, uma por dataset (5).
+    assert len(opened) == 5
+
+
 def test_rais_rows_and_text_columns(raw: Path, lake: Path) -> None:
     converter.convert(raw, lake, datasets=["rais-vinculos"])
 

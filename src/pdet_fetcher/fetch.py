@@ -4,6 +4,7 @@ import ftplib
 import re
 import time
 from collections.abc import Generator, Sequence
+from typing import cast
 
 from quantilica.core.ftp import FTP_TRANSIENT_ERRORS, ftp_connect
 from quantilica.core.retry import exponential_delay
@@ -118,7 +119,7 @@ def list_files(directory: str) -> list[dict]:
     logger.info("Listing %s", directory)
 
     ftp_lines: list[str] = []
-    last_exc: Exception | None = None
+    last_exc: BaseException | None = None
     for attempt in range(3):
         if attempt > 0:
             delay = exponential_delay(
@@ -185,11 +186,15 @@ def _get_date_dirs(
 ) -> list[dict]:
     """Filters list of directories in FTP server that groups files by date."""
     if isinstance(dir_pattern, str):
-        patterns = [dir_pattern]
-        groups_list = [dir_pattern_groups]
+        patterns: Sequence[str] = [dir_pattern]
+        # Com um padrão só, ``dir_pattern_groups`` é a sequência de nomes de grupo
+        # (ex.: ``("year",)``); ``_match_date_dir`` espera um par por padrão.
+        groups_list: Sequence[Sequence[str]] = [
+            cast("Sequence[str]", dir_pattern_groups)
+        ]
     else:
         patterns = dir_pattern
-        groups_list = dir_pattern_groups
+        groups_list = cast("Sequence[Sequence[str]]", dir_pattern_groups)
 
     date_dirs = []
     for f in fi:

@@ -1,5 +1,6 @@
 import datetime as dt
 from pathlib import Path
+from typing import Literal
 
 from quantilica.core.dates import year_month_partition
 from quantilica.core.storage import (
@@ -80,7 +81,7 @@ class DataRepository(BaseDataRepository):
         entry: dict,
         *,
         last_modified: dt.date | dt.datetime | None = None,
-        precision: str = "date",
+        precision: Literal["date", "datetime"] = "date",
         subdir_by_year: bool = True,
     ) -> Path:
         """Compute the destination path for a dataset entry using BaseDataRepository.

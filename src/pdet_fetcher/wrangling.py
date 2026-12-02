@@ -1,6 +1,7 @@
 import csv
 import logging
 from pathlib import Path
+from typing import cast
 
 try:
     import polars as pl
@@ -37,7 +38,9 @@ def convert_rais(data_dir: Path, dest_dir: Path) -> None:
             all_files: dict[str | None, dict] = {}
             for file in year_dir.iterdir():
                 file_metadata = reader.parse_filename(file)
-                uf = file_metadata["uf"]
+                # ``parse_filename`` devolve valores de tipos variados; a UF é
+                # texto (o nome segue ``..._<AAAAMM>-<uf>@<data>``).
+                uf = cast("str | None", file_metadata["uf"])
                 if (
                     uf not in all_files
                     or file_metadata["modification"] > all_files[uf]["modification"]

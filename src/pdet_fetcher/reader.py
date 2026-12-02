@@ -12,7 +12,7 @@ from typing import Any
 try:
     import polars as pl
     from quantilica.analytics.reader import read_csv_resilient
-    from quantilica.analytics.writer import to_parquet
+    from quantilica.analytics.writer import ParquetCompression, to_parquet
 except ImportError as exc:
     raise ImportError(
         "pdet_fetcher.reader requer o extra 'analysis': "
@@ -49,16 +49,18 @@ _CAGED_FORMATS: dict[str, tuple[str, dict[str, str | tuple[str, ...]]]] = {
 logger = logging.getLogger(__name__)
 
 
-def parse_filename(f: Path) -> dict[str, str | int | None]:
+def parse_filename(f: Path) -> dict[str, str | int | Path | None]:
     """Parses a filename to extract metadata.
 
     Args:
         f (Path): The file path to parse.
 
     Returns:
-        dict[str, str | int | None]: A dictionary containing the parsed metadata.
+        dict[str, str | int | Path | None]: A dictionary containing the parsed
+            metadata (``filepath`` é o ``Path`` de entrada).
     """
     m = re.search(r"^([a-z0-9-]+)_([a-z0-9-]+)@(\d{8})\.(7z|zip)$", f.name)
+    assert m is not None, f"nome de arquivo fora do padrão: {f.name}"
     dataset, partition, modification, extension = m.groups()
     date_uf = partition.split("-")
     if len(date_uf) == 2:
@@ -360,6 +362,9 @@ def read_rais(filepath: Path, year: int, dataset: str, **read_csv_args) -> pl.Da
         infer_schema_length=0,
         **read_csv_args,
     )
+    # ``read_csv_resilient`` devolve DataFrame ou LazyFrame; aqui a leitura é
+    # sempre eager (``lazy`` fica no padrão ``False``).
+    assert isinstance(df, pl.DataFrame)
     df = convert_columns_dtypes(df, decimal_separator="." if separator == "," else ",")
     return df
 
@@ -407,6 +412,8 @@ def read_caged(
         infer_schema_length=0,
         **read_csv_args,
     )
+    # Idem: a leitura aqui é eager (``lazy=False`` no padrão).
+    assert isinstance(df, pl.DataFrame)
     df = convert_columns_dtypes(df, decimal_separator="." if separator == "," else ",")
     return df
 
@@ -415,7 +422,7 @@ def write_parquet(
     df: pl.DataFrame,
     filepath: Path,
     source_path: Path | None = None,
-    compression: str = "zstd",
+    compression: ParquetCompression = "zstd",
 ) -> Path:
     """Writes a DataFrame to a Parquet file.
 
@@ -424,7 +431,8 @@ def write_parquet(
         filepath (Path): The destination file path.
         source_path (Path | None): Raw archive whose ``.manifest.json`` sidecar
             provides the ``quantilica.*`` provenance. Defaults to None.
-        compression (str): Parquet compression. Defaults to "zstd".
+        compression (ParquetCompression): Parquet compression. Defaults to
+            "zstd".
 
     Returns:
         Path: The file path where the Parquet file was written.

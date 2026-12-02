@@ -30,3 +30,4 @@ jobs:
       extras: "analysis"
       apt-packages: "7zip"
       apt-packages-fallback: "p7zip-full"
+      pyright: blocking

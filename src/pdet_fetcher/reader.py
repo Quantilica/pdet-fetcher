@@ -80,29 +80,181 @@ def parse_filename(f: Path) -> dict[str, str | int | Path | None]:
     }
 
 
+# Number shapes, applied to the text of a column after removing whitespace.
+# Thousands grouping with "." (legacy PDET): "1.234", "1.234.567,89".
+_THOUSANDS_FULL = r"^-?\d{1,3}(\.\d{3})+(,\d+)?$"
+_THOUSANDS_INT = r"^-?\d{1,3}(\.\d{3})+$"
+# Repeated groups ("1.234.567"): can only be thousands grouping.
+_THOUSANDS_REPEATED = r"^-?\d{1,3}(\.\d{3}){2,}$"
+# One group of exactly three digits ("1.500", "-12.000"): thousands or a
+# decimal with three places. A leading zero ("0.500") is only a decimal.
+_THOUSANDS_SINGLE = r"^-?[1-9]\d{0,2}\.\d{3}$"
+# Decimal point, no grouping ("2202.78", "37.5"); the integer part may be empty
+# (".00", ".01"), as the source writes some values.
+_DECIMAL_POINT = r"^-?\d*\.\d+$"
+_EXAMPLES = 5
+
+
+def _compact(column: str) -> pl.Expr:
+    """The column as text with all whitespace removed."""
+    return pl.col(column).cast(pl.Utf8).str.replace_all(r"\s+", "")
+
+
+def _bad_examples(df: pl.DataFrame, column: str, mask: pl.Expr) -> list[str]:
+    values = df.select(_compact(column).filter(mask).unique().sort().head(_EXAMPLES))
+    return values.to_series().to_list()
+
+
+def _detect_decimal_separator(df: pl.DataFrame, field_separator: str | None) -> str:
+    """Picks the decimal separator of a PDET file from the numeric columns.
+
+    The format cannot be told from the field separator: the legacy files
+    (";" field, decimal comma, "." thousands, "1.234,56"), the 2026 files
+    ("," field, decimal point, no thousands) and the Novo CAGED files of
+    August and September 2023 (";" field, decimal point, "2202.78") coexist.
+    So the content of the ``NUMERIC_COLUMNS`` decides, once for the whole file:
+
+    1. any comma in a value: ",";
+    2. else a "." grouping repeated ("1.234.567"): ",";
+    3. else a "." that is not a single group of three digits ("2202.78",
+       "37.5", "1234.567"): ".";
+    4. else no dots at all: ",", which is the same as "." for plain integers;
+    5. else every dotted value is a single group of three digits ("1.500",
+       "2.000"): thousands or decimal, and the data does not say. With
+       ``field_separator=","`` (2026 format, where "." is always decimal) the
+       answer is "."; otherwise it is ambiguous and fails.
+
+    The Novo CAGED files of 2023 are not ambiguous: they mix three places
+    ("1234.567") with two and four ("2202.78", "2760.3799"), which are decimals,
+    and four digits before the point cannot be thousands.
+
+    Raises:
+        ParseError: In the ambiguous case of rule 5.
+    """
+    columns = [c for c in df.columns if c in NUMERIC_COLUMNS]
+    if not columns:
+        return ","
+    exprs: list[pl.Expr] = []
+    for i, column in enumerate(columns):
+        text = _compact(column)
+        exprs += [
+            text.str.contains(",", literal=True).any().alias(f"comma{i}"),
+            text.str.contains(".", literal=True).sum().alias(f"dot{i}"),
+            text.str.contains(_THOUSANDS_REPEATED).sum().alias(f"rep{i}"),
+            text.str.contains(_THOUSANDS_SINGLE).sum().alias(f"single{i}"),
+        ]
+    row = df.select(exprs).row(0, named=True)
+    n = range(len(columns))
+    if any(row[f"comma{i}"] for i in n):
+        return ","
+    dots = sum(row[f"dot{i}"] for i in n)
+    if dots == 0 or sum(row[f"rep{i}"] for i in n):
+        return ","
+    if dots > sum(row[f"single{i}"] for i in n):
+        return "."
+    if field_separator == ",":
+        return "."
+    examples: list[str] = []
+    for column in columns:
+        examples += _bad_examples(
+            df, column, _compact(column).str.contains(_THOUSANDS_SINGLE)
+        )
+    shown = sorted(set(examples))[:_EXAMPLES]
+    raise ParseError(
+        "Ambiguous number format: no decimal comma, and every value with a "
+        f"point has exactly three digits after it (e.g. {shown}), so the "
+        "point is either a thousands separator or a decimal point."
+    )
+
+
+def _check_decimal_format(df: pl.DataFrame, columns: Sequence[str], sep: str) -> None:
+    """Fails on any value with a "." that does not fit the chosen format.
+
+    With ",", a dotted value must be thousands grouping ("1.234,56"); with
+    ".", it must be a plain decimal ("2202.78") and no value may have a comma.
+    Integer columns (checked only with ",") accept only thousands grouping.
+
+    Raises:
+        ParseError: Naming the column and examples of the offending values.
+    """
+    if not columns:
+        return
+    exprs: list[pl.Expr] = []
+    masks: dict[str, pl.Expr] = {}
+    for column in columns:
+        text = _compact(column)
+        is_int = column in INTEGER_COLUMNS
+        if sep == ",":
+            fits = text.str.contains(_THOUSANDS_INT if is_int else _THOUSANDS_FULL)
+            bad = text.str.contains(".", literal=True) & ~fits
+        else:
+            bad = text.str.contains(",", literal=True) | (
+                text.str.contains(".", literal=True)
+                & ~text.str.contains(_DECIMAL_POINT)
+            )
+        bad = bad.fill_null(False)
+        masks[column] = bad
+        exprs.append(bad.sum().alias(column))
+    counts = df.select(exprs).row(0, named=True)
+    for column in columns:
+        if counts[column]:
+            expected = (
+                "decimal comma with thousands points (1.234,56)"
+                if sep == ","
+                else "decimal point without thousands (2202.78)"
+            )
+            raise ParseError(
+                f"Column {column!r} has {counts[column]} value(s) that do not "
+                f"fit the {expected} format of the rest of the file, e.g. "
+                f"{_bad_examples(df, column, masks[column])}: mixed or unknown "
+                "number format."
+            )
+
+
 def convert_columns_dtypes(
-    df: pl.DataFrame, decimal_separator: str = ","
+    df: pl.DataFrame,
+    decimal_separator: str = ",",
+    field_separator: str | None = None,
 ) -> pl.DataFrame:
     """Converts the datatypes of columns in a DataFrame based on predefined constants.
 
     Args:
         df (pl.DataFrame): The input DataFrame.
         decimal_separator (str): "," for the legacy PDET format (decimal comma,
-            "." as thousands separator) or "." for the 2026 format (decimal
-            point, no thousands separator). Defaults to ",".
+            "." as thousands separator, "1.234,56"), "." for the 2026 and
+            Novo CAGED August/September 2023 formats (decimal point, no
+            thousands separator, "2202.78"), or "auto" to tell by the content
+            of the numeric columns (see ``_detect_decimal_separator``).
+            Defaults to ",".
+        field_separator (str | None): The CSV field separator, only a hint for
+            "auto": with "," the point is always decimal, which settles values
+            such as "1.500" that are otherwise ambiguous. Defaults to None.
 
     Returns:
         pl.DataFrame: A DataFrame with the converted datatypes.
 
     Raises:
-        ValueError: If ``decimal_separator`` is neither "," nor ".".
+        ValueError: If ``decimal_separator`` is not ",", "." or "auto".
+        ParseError: If the numeric or integer columns have values that do not
+            fit the format (explicit or detected), as in a file that mixes
+            "1633,38" and "2202.78", or if "auto" cannot decide.
     """
-    if decimal_separator not in (",", "."):
+    if decimal_separator not in (",", ".", "auto"):
         raise ValueError(f"Unsupported decimal separator: {decimal_separator!r}")
+    if decimal_separator == "auto":
+        decimal_separator = _detect_decimal_separator(df, field_separator)
+    checked = [
+        c
+        for c in df.columns
+        if c in NUMERIC_COLUMNS or (decimal_separator == "," and c in INTEGER_COLUMNS)
+    ]
+    _check_decimal_format(df, checked, decimal_separator)
     for column in df.columns:
         if column in INTEGER_COLUMNS:
             if decimal_separator == ",":
-                expr = pl.col(column).str.replace(r" +", "").str.replace(r"\.", "")
+                expr = (
+                    pl.col(column).str.replace_all(r" +", "").str.replace_all(r"\.", "")
+                )
             else:
                 expr = pl.col(column).str.strip_chars()
             df = df.with_columns(expr.cast(pl.Int64))
@@ -110,8 +262,8 @@ def convert_columns_dtypes(
             if decimal_separator == ",":
                 expr = (
                     pl.col(column)
-                    .str.replace(r" +", "")
-                    .str.replace(r"\.", "")
+                    .str.replace_all(r" +", "")
+                    .str.replace_all(r"\.", "")
                     .str.replace(",", ".")
                 )
             else:
@@ -325,8 +477,9 @@ def read_rais(filepath: Path, year: int, dataset: str, **read_csv_args) -> pl.Da
 
     Columns are named from the file header (see ``RAIS_VINCULOS_HEADER_NAMES``
     and ``RAIS_ESTABELECIMENTOS_HEADER_NAMES``), so any layout from 1985 on is
-    read by column name. Files separated by "," (the 2026 PDET format) use a
-    decimal point; files separated by ";" use a decimal comma.
+    read by column name. The decimal format is told by the content of the numeric
+    columns, not by the field separator: legacy files use a decimal comma and
+    "." for thousands, the 2026 files (separated by ",") a decimal point.
 
     Args:
         filepath (Path): The path to the CSV file.
@@ -365,7 +518,7 @@ def read_rais(filepath: Path, year: int, dataset: str, **read_csv_args) -> pl.Da
     # ``read_csv_resilient`` devolve DataFrame ou LazyFrame; aqui a leitura é
     # sempre eager (``lazy`` fica no padrão ``False``).
     assert isinstance(df, pl.DataFrame)
-    df = convert_columns_dtypes(df, decimal_separator="." if separator == "," else ",")
+    df = convert_columns_dtypes(df, decimal_separator="auto", field_separator=separator)
     return df
 
 
@@ -376,7 +529,10 @@ def read_caged(
 
     Columns are named from the file header (``CAGED_HEADER_NAMES``,
     ``CAGED_AJUSTES_HEADER_NAMES`` and ``NOVO_CAGED_HEADER_NAMES``), not by
-    position.
+    position. The decimal format is told by the content of the numeric columns,
+    not by the field separator: the Novo CAGED files of August and September
+    2023 are separated by ";" but use a decimal point ("2202.78"), like the
+    2026 files, while the older ones use a decimal comma ("1633,38").
 
     Args:
         filepath (Path): The path to the CSV file.
@@ -414,7 +570,7 @@ def read_caged(
     )
     # Idem: a leitura aqui é eager (``lazy=False`` no padrão).
     assert isinstance(df, pl.DataFrame)
-    df = convert_columns_dtypes(df, decimal_separator="." if separator == "," else ",")
+    df = convert_columns_dtypes(df, decimal_separator="auto", field_separator=separator)
     return df
 
 

@@ -11,7 +11,7 @@ dataset:
   cobertura: {inicio: "2020-04", fim: "em-curso"}
   unidade: "movimentação excluída (cancelamento de um evento já declarado)"
   granularidade: {espacial: "município do estabelecimento", temporal: "mês"}
-  formato_bruto: "7z com um TXT por mês (CAGEDMOV, CAGEDFOR ou CAGEDEXC + AAAAMM), UTF-8, separador ponto e vírgula, decimal com vírgula"
+  formato_bruto: "7z com um TXT por mês (CAGEDMOV, CAGEDFOR ou CAGEDEXC + AAAAMM), UTF-8, separador ponto e vírgula, decimal com vírgula (ponto decimal nos arquivos de 2023-08 e 2023-09)"
   lake: {estado: convertido, particoes: [ano, mes], chave: [], colunas: 30}
   unidades_de_medida:
     salario: "R$"
@@ -65,7 +65,7 @@ São microdados individuais, mas a fonte os classifica como não identificados: 
 | Cobertura | 2020-04 a em-curso |
 | Unidade (uma linha) | movimentação excluída (cancelamento de um evento já declarado) |
 | Granularidade | espacial: município do estabelecimento; temporal: mês |
-| Formato bruto | 7z com um TXT por mês (CAGEDMOV, CAGEDFOR ou CAGEDEXC + AAAAMM), UTF-8, separador ponto e vírgula, decimal com vírgula |
+| Formato bruto | 7z com um TXT por mês (CAGEDMOV, CAGEDFOR ou CAGEDEXC + AAAAMM), UTF-8, separador ponto e vírgula, decimal com vírgula (ponto decimal nos arquivos de 2023-08 e 2023-09) |
 | Estado no lake | convertido |
 | Partições | `ano`, `mes` |
 | Chave | — |

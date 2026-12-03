@@ -526,7 +526,7 @@ print(diferenca)
 A ferramenta detecta e corrige automaticamente:
 
 - **Valores faltantes**: Diferentes representações (espaços, pontos, valores nulos)
-- **Formato de números**: Remove espaçamento e converte separadores decimais
+- **Formato de números**: Remove espaçamento e converte separadores decimais; o formato (vírgula decimal com ponto de milhar, ou ponto decimal) é identificado pelo conteúdo das colunas numéricas, não pelo separador de campo, e arquivo com formato misto ou ambíguo falha com `ParseError` em vez de gravar valores errados
 - **Problemas de encoding**: Suporta latin-1 e utf-8
 - **CSVs ragged**: Fixa linhas com número inconsistente de colunas
 - **Tipos de dados**: Converte strings em INT64, FLOAT64, BOOLEAN conforme necessário

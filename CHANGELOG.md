@@ -5,6 +5,14 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Unreleased]
+
+### Corrigido
+
+- **Novo CAGED de 2023-08 e 2023-09 lido com o ponto decimal como milhar.** Os arquivos `caged-2020-mov`, `caged-2020-for` e `caged-2020-exc` desses dois meses usam `;` como separador de campo e ponto como decimal (`2202.78`, horas `37.5`); o leitor escolhia o formato pelo separador de campo e apagava o ponto, gravando 220278 (valores multiplicados por 10 a 10.000 em `salario_mensal`, `valor_salario_fixo` e `quantidade_horas_semanais_contratadas`). Quem já converteu esses seis arquivos precisa reconverter (o hash do bruto não muda).
+- `read_rais` e `read_caged` identificam o formato decimal pelo conteúdo das colunas numéricas (`convert_columns_dtypes(decimal_separator="auto")`), com guardas: formato misto (`1633,38` e `2202.78` no mesmo arquivo) ou valor com ponto fora do formato escolhido levanta `ParseError` com a coluna e exemplos, e o arquivo sem vírgula cujos valores com ponto têm todos exatamente três casas (`1.500`, `2.000`) é ambíguo e também falha, salvo nos arquivos separados por `,`, em que o ponto é sempre decimal.
+- Milhar repetido (`1.234.567,89`) deixa de falhar: só o primeiro ponto era removido.
+
 ## [0.12.1] - 2026-12-01
 
 ### Alterado

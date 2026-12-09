@@ -5,6 +5,12 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Unreleased]
+
+### Documentação
+
+- `rais-vinculos`: o esquema de referência é regerado a partir do lake completo (97 colunas, com os 20 nomes novos de 2023 em diante) e o dicionário de variáveis cobre as 97, com o período de cada coluna. A página registra que 2023 a 2025 estão convertidos em seis macrorregiões e que falta converter a macrorregião `ni` de 2022 a 2025 (e `sp` de 1986, republicado).
+
 ## [0.12.2] - 2026-12-03
 
 ### Corrigido

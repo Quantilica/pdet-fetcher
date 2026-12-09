@@ -1,6 +1,6 @@
 """``read_rais`` e ``read_caged`` leem pelo ``read_csv_resilient`` sem mudar a saída.
 
-``data/golden_reader.json`` foi gerado com o ``pl.read_csv`` direto que o leitor
+``fixtures/golden_reader.json`` foi gerado com o ``pl.read_csv`` direto que o leitor
 usava (esquema e linhas de cada DataFrame, numa amostra dos formatos publicados).
 """
 
@@ -15,7 +15,7 @@ pytest.importorskip("quantilica.analytics.reader")
 
 from pdet_fetcher.reader import read_caged, read_rais  # noqa: E402
 
-GOLDEN = Path(__file__).parent / "data" / "golden_reader.json"
+GOLDEN = Path(__file__).parent / "fixtures" / "golden_reader.json"
 
 _CASES = (
     # (nome, leitor, dataset, codificação, texto)

@@ -57,4 +57,4 @@ Thumbs.db
 *.ods
 
 # Os dados de teste versionados em tests/data/ não são dados de coleta
-!tests/data/
+!tests/fixtures/

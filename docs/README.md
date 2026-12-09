@@ -34,4 +34,15 @@ O `pdet-fetcher` coleta os microdados da RAIS e do CAGED publicados pelo Program
 | 2020-01 | O CAGED estatístico é substituído pelo Novo CAGED | `caged`, `caged-2020-*` |
 | 2023 | As republicações da RAIS passam a CSV com vírgula e extensão `.COMT` e nomes de coluna novos; o conversor as lê com `quantilica-analytics` 0.11.2 ou superior. No lake: `rais-estabelecimentos` 2023 a 2025 e `rais-vinculos` 2023 a 2025 em seis macrorregiões (62 colunas por arquivo; falta a `ni`) | `rais-vinculos`, `rais-estabelecimentos` |
 
+## Outras publicações do PDET
+
+Além dos microdados, o PDET publica painéis e notas técnicas que não são coletados aqui:
+
+- **Ajustes do CAGED.** Desde janeiro de 2011 o MTE divulga duas séries de emprego: uma sem as declarações fora do prazo (a série tradicional) e outra com os ajustes (Nota Técnica 082/2011). As tabelas prontas por recorte geográfico e setorial ficam em `https://bi.mte.gov.br/bgcaged/caged_fora_do_prazo/index.htm`; os microdados correspondentes são o conjunto `caged-ajustes`.
+- **CAGED-EEC (Evolução do Emprego do CAGED).** Painel com tabelas de evolução do emprego por setor, estados, regiões metropolitanas e municípios, no mês, no ano e em doze meses (dados fora do prazo a partir de 12/2010). Fica em `http://bi.mte.gov.br/eec/pages/consultas/evolucaoEmprego/consultaEvolucaoEmprego.xhtml#relatorioSetor` e não tem microdados coletados aqui.
+
+## SQL
+
+Os arquivos em `docs/sql/` são o DDL (`CREATE TABLE`) das tabelas do PDET, para quem carrega os Parquets do lake num banco relacional. A coleta e a conversão não os usam.
+
 Os códigos categóricos (sexo, raça/cor, escolaridade) não são os mesmos entre RAIS, CAGED estatístico e Novo CAGED; consulte o dicionário de cada página.

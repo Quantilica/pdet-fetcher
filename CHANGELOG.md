@@ -11,6 +11,17 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - `rais-vinculos`: o esquema de referência é regerado a partir do lake completo (97 colunas, com os 20 nomes novos de 2023 em diante) e o dicionário de variáveis cobre as 97, com o período de cada coluna. A página registra que 2023 a 2025 estão convertidos em seis macrorregiões e que falta converter a macrorregião `ni` de 2022 a 2025 (e `sp` de 1986, republicado).
 
+## [Não lançado]
+
+### Adicionado
+
+- Teste do catálogo (`meta.datasets`, `GROUP_DATASETS` e os padrões de nome do FTP), sem rede.
+
+### Alterado
+
+- Os dados de teste saíram de `tests/data/` para `tests/fixtures/`.
+- `sql/` virou `docs/sql/`, com a descrição no `docs/README.md`; o conteúdo útil de `DOCUMENTACAO.md` (ajustes do CAGED e CAGED-EEC) foi para o `docs/README.md` e o arquivo da raiz saiu.
+
 ## [0.12.2] - 2026-12-03
 
 ### Corrigido

@@ -25,7 +25,7 @@ from pdet_fetcher.reader import (
     resolve_rais_estabelecimentos_columns,
 )
 
-HEADERS_FILE = Path(__file__).parent / "data" / "pdet_headers.tsv"
+HEADERS_FILE = Path(__file__).parent / "fixtures" / "pdet_headers.tsv"
 
 POSITIONAL = {
     "caged": CAGED_COLUMNS,

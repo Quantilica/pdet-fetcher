@@ -30,7 +30,7 @@ from pdet_fetcher.lake import (  # noqa: E402
     latest_files,
 )
 
-DATA_DIR = Path(__file__).parent / "data"
+DATA_DIR = Path(__file__).parent / "fixtures"
 
 RAIS_VINCULOS_CSV = (
     "Município;Tempo Emprego;Sexo Trabalhador\n355030;12,5;1\n330455;3,0;2\n"

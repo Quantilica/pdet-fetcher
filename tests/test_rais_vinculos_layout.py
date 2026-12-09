@@ -17,7 +17,7 @@ from pdet_fetcher.reader import (
     resolve_rais_vinculos_columns,
 )
 
-HEADERS_FILE = Path(__file__).parent / "data" / "rais_vinculos_headers.tsv"
+HEADERS_FILE = Path(__file__).parent / "fixtures" / "rais_vinculos_headers.tsv"
 
 # Canonical names for the 2026 PDET format, in file order (62 columns).
 NEW_FORMAT_NAMES = [

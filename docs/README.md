@@ -8,9 +8,9 @@ O `pdet-fetcher` coleta os microdados da RAIS e do CAGED publicados pelo Program
 | `rais-estabelecimentos` | Estabelecimentos do ano-base e o estoque de vínculos | `RAIS/` | 1985 a 2025 | [rais-estabelecimentos](datasets/rais-estabelecimentos.md) |
 | `caged` | CAGED estatístico: admissões e desligamentos | `CAGED/` | 2007-01 a 2019-12 | [caged](datasets/caged.md) |
 | `caged-ajustes` | Declarações do CAGED fora do prazo | `CAGED_AJUSTES/` | 2002 a 2019-12 | [caged-ajustes](datasets/caged-ajustes.md) |
-| `caged-2020-mov` | Novo CAGED, movimentações dentro do prazo | `NOVO CAGED/` | 2020-01 em diante | [caged-2020-mov](datasets/caged-2020-mov.md) |
-| `caged-2020-for` | Novo CAGED, movimentações fora do prazo | `NOVO CAGED/` | 2020-02 em diante | [caged-2020-for](datasets/caged-2020-for.md) |
-| `caged-2020-exc` | Novo CAGED, movimentações excluídas | `NOVO CAGED/` | 2020-04 em diante | [caged-2020-exc](datasets/caged-2020-exc.md) |
+| `novo-caged-mov` | Novo CAGED, movimentações dentro do prazo | `NOVO CAGED/` | 2020-01 em diante | [novo-caged-mov](datasets/novo-caged-mov.md) |
+| `novo-caged-for` | Novo CAGED, movimentações fora do prazo | `NOVO CAGED/` | 2020-02 em diante | [novo-caged-for](datasets/novo-caged-for.md) |
+| `novo-caged-exc` | Novo CAGED, movimentações excluídas | `NOVO CAGED/` | 2020-04 em diante | [novo-caged-exc](datasets/novo-caged-exc.md) |
 
 ## Como o PDET publica
 
@@ -31,7 +31,7 @@ O `pdet-fetcher` coleta os microdados da RAIS e do CAGED publicados pelo Program
 | Desde | Mudança | Afeta |
 |---|---|---|
 | 2018 | Os arquivos da RAIS passam de UF para macrorregião | `rais-vinculos` |
-| 2020-01 | O CAGED estatístico é substituído pelo Novo CAGED | `caged`, `caged-2020-*` |
+| 2020-01 | O CAGED estatístico é substituído pelo Novo CAGED | `caged`, `novo-caged-*` |
 | 2023 | As republicações da RAIS passam a CSV com vírgula e extensão `.COMT` e nomes de coluna novos; o conversor as lê com `quantilica-analytics` 0.11.2 ou superior. No lake: `rais-estabelecimentos` 2023 a 2025 e `rais-vinculos` 2023 a 2025 em seis macrorregiões (62 colunas por arquivo; falta a `ni`) | `rais-vinculos`, `rais-estabelecimentos` |
 
 ## Outras publicações do PDET

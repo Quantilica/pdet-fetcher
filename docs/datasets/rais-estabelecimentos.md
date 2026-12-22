@@ -12,14 +12,11 @@ dataset:
   unidade: "estabelecimento declarante da RAIS no ano-base"
   granularidade: {espacial: "município do estabelecimento", temporal: "ano"}
   formato_bruto: "7z (ou ZIP) com um TXT por ano, latin-1, separador ponto e vírgula; republicações de 2023 em diante em CSV com vírgula, aspas e extensão .COMT"
-  lake: {estado: convertido, particoes: [ano], chave: [], colunas: 44}
+  lake: {estado: convertido, particoes: [ano], chave: [], colunas: 27}
   unidades_de_medida:
-    estoque: "vínculos"
-    est_clt_out: "vínculos"
-    estoque_esta: "vínculos"
-    qtd_vinculos_clt: "vínculos"
-    qtd_vinculos_ativos: "vínculos"
-    qtd_vinculos_estatutarios: "vínculos"
+    quantidade_vinculos_ativos: "vínculos"
+    quantidade_vinculos_clt: "vínculos"
+    quantidade_vinculos_estatutarios: "vínculos"
   dados_pessoais: "nenhum"
   eras:
   - {desde: "1995-01", mudanca: "entram classe CNAE/95, natureza jurídica e indicador de RAIS negativa"}
@@ -60,8 +57,8 @@ Não há dados pessoais: a unidade é o estabelecimento (CNPJ ou CEI), mas a fon
 | Estado no lake | convertido |
 | Partições | `ano` |
 | Chave | — |
-| Colunas | 44 |
-| Unidades de medida | `estoque`: vínculos; `est_clt_out`: vínculos; `estoque_esta`: vínculos; `qtd_vinculos_clt`: vínculos; `qtd_vinculos_ativos`: vínculos; `qtd_vinculos_estatutarios`: vínculos |
+| Colunas | 27 |
+| Unidades de medida | `quantidade_vinculos_ativos`: vínculos; `quantidade_vinculos_clt`: vínculos; `quantidade_vinculos_estatutarios`: vínculos |
 | Dados pessoais | nenhum |
 | Eras | 1995-01: entram classe CNAE/95, natureza jurídica e indicador de RAIS negativa; 1996-01: entram bairros de Fortaleza e do Rio e regiões administrativas do DF; 1999-01: entram indicadores de CEI vinculado, PAT e SIMPLES; 2001-01: o estoque se divide em CLT e outros e estatutários; 2002-01: os nomes das colunas passam a ser os longos (Qtd Vínculos…); 2006-01: entra a CNAE 2.0 (classe e subclasse); 2014-01: entram o CEP do estabelecimento e o subsetor IBGE; 2023-01: republicações em CSV com vírgula e extensão .COMT; o conversor as lê (ver Conteúdo) |
 | Revisado em | 2026-11-10 |
@@ -87,55 +84,38 @@ Os nomes vêm do cabeçalho de cada arquivo, normalizado. Os layouts mudam muito
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `bairr_sp` | BAIRRO SP | texto | Bairro do município de São Paulo | código de 4 posições | 1985 a 1991, 1994 a 1996, 1998 a 2001 (anos amostrados) |
-| `estoque` | ESTOQUE | texto | Estoque de vínculos ativos em 31/12 | vínculos | 1985 a 2001 (anos amostrados) |
-| `municipio` | MUNICIPIO | texto | Município de localização do estabelecimento | código de 6 dígitos (IBGE sem dígito verificador) | todo |
-| `tamestab` | TAMESTAB | texto | Tamanho do estabelecimento pelos empregados ativos em 31/12 (10 categorias) | 1 zero, 2 até 4, 3 de 5 a 9, … 10 mil ou mais | 1985 a 2001 (anos amostrados) |
-| `tipo_ident` | TIPO IDENT | texto | Tipo de estabelecimento (identificação) | CNPJ ou CEI (códigos no layout) | 1985 a 1993 (anos amostrados) |
-| `uf` | UF | texto | Unidade da Federação do estabelecimento | código IBGE de 2 dígitos | 1985 a 2001, 2015 (anos amostrados) |
-| `subs_ibge` | IBGE Subsetor | texto | Subsetor IBGE 80 do estabelecimento | 1 a 25 | 1985 a 2001 (anos amostrados) |
-| `subativ_ibge` | SUBATIV IBGE | texto | Subatividade econômica segundo o IBGE (285 categorias) | código de 4 posições | 1985 a 1994 (anos amostrados) |
-| `distrito_sp` | DISTRITO_SP | texto | Distrito do município de São Paulo | código (planilha do layout) | 1986, 1991, 1994 a 1996, 1998 a 2001 (anos amostrados) |
-| `clas_cnae_95` | CLAS CNAE 95 | texto | Classe de atividade econômica pela CNAE/95 | 5 dígitos | 1994 a 2001 (anos amostrados) |
-| `nat_estb` | NAT ESTB | texto | Natureza do estabelecimento (layout de 1994; o layout oficial lido não a descreve) | — | 1994 (anos amostrados) |
-| `tipo_estb` | TIPO ESTB | texto | Tipo do estabelecimento (layout de 1994; o layout lido não o descreve) | — | 1994 (anos amostrados) |
-| `ind_rais_neg` | IND RAIS NEG | texto | Indicador de RAIS negativa (estabelecimento sem vínculos) | 0 não, 1 sim | 1995 a 2001 (anos amostrados) |
-| `nat_jurid` | NAT JURIDICA | texto | Natureza jurídica do estabelecimento | 4 dígitos | 1995 a 2001 (anos amostrados) |
-| `tipo_estbl` | TIPO ESTBL | texto | Tipo de estabelecimento | 1 CNPJ, 3 CEI, 9 não identificado, -1 ignorado | 1995 a 2001 (anos amostrados) |
-| `bairro_fort` | BAIRRO FORT | texto | Bairro do município de Fortaleza | código | 1996 a 2001 (anos amostrados) |
-| `bairro_rj` | BAIRRO_RJ | texto | Bairro do município do Rio de Janeiro | código | 1996 a 2001 (anos amostrados) |
-| `reg_adm_df` | REG ADM DF | texto | Região Administrativa do Distrito Federal | código | 1996 a 2001 (anos amostrados) |
-| `ind_cei_vinc` | IND CEI VINC | texto | Indicador de CEI vinculado | 0 não, 1 sim | 1999 a 2001 (anos amostrados) |
-| `ind_pat` | IND PAT | texto | Indicador de estabelecimento no Programa de Alimentação do Trabalhador | 0 não, 1 sim | 1999 a 2001 (anos amostrados) |
-| `ind_simples` | IND SIMPLES | texto | Indicador de optante pelo SIMPLES | 0 não, 1 sim | 1999 a 2015 (anos amostrados) |
-| `est_clt_out` | EST CLT OUT | texto | Estoque de vínculos CLT e outros regimes ativos em 31/12 | vínculos | 2001 (anos amostrados) |
-| `estoque_esta` | ESTOQUE ESTA | texto | Estoque de vínculos estatutários ativos em 31/12 | vínculos | 2001 (anos amostrados) |
-| `bairros_sp` | Bairros SP | texto | Bairro do município de São Paulo | código | 2002 a 2015 (anos amostrados) |
-| `bairros_fortaleza` | Bairros Fortaleza | texto | Bairro de Fortaleza | código | 2002 a 2015 (anos amostrados) |
-| `bairros_rj` | Bairros RJ | texto | Bairro do Rio de Janeiro | código | 2002 a 2015 (anos amostrados) |
-| `cnae_95_classe` | CNAE 95 Classe | texto | Classe de atividade econômica pela CNAE/95 | 5 dígitos | 2002 a 2015 (anos amostrados) |
-| `distritos_sp` | Distritos SP | texto | Distrito de São Paulo | código | 2002 a 2015 (anos amostrados) |
-| `qtd_vinculos_clt` | Qtd Vínculos CLT | texto | Estoque de vínculos CLT e outros ativos em 31/12 | vínculos | 2002 a 2015 (anos amostrados) |
-| `qtd_vinculos_ativos` | Qtd Vínculos Ativos | texto | Estoque de vínculos ativos em 31/12 | vínculos | 2002 a 2015 (anos amostrados) |
-| `qtd_vinculos_estatutarios` | Qtd Vínculos Estatutários | texto | Estoque de vínculos estatutários ativos em 31/12 | vínculos | 2002 a 2015 (anos amostrados) |
-| `ind_cei_vinculado` | Ind CEI Vinculado | texto | Indicador de CEI vinculado | 0 não, 1 sim | 2002 a 2015 (anos amostrados) |
-| `ind_estab_participa_pat` | Ind Estab Participa PAT | texto | Indicador de estabelecimento participante do PAT | 0 não, 1 sim | 2002 a 2015 (anos amostrados) |
-| `ind_rais_negativa` | Ind Rais Negativa | texto | Indicador de RAIS negativa | 0 não, 1 sim | 2002 a 2015 (anos amostrados) |
-| `natureza_juridica` | Natureza Jurídica | texto | Natureza jurídica (CONCLA/2002) | 4 dígitos | 2002 a 2015 (anos amostrados) |
-| `regioes_adm_df` | Regiões Adm DF | texto | Região Administrativa do DF | código | 2002 a 2015 (anos amostrados) |
-| `tamanho_estabelecimento` | Tamanho Estabelecimento | texto | Tamanho do estabelecimento pelos empregados ativos em 31/12 | 1 a 10 | 2002 a 2015 (anos amostrados) |
-| `tipo_estab` | Tipo Estab (código) | texto | Tipo de estabelecimento: código | 1 CNPJ, 3 CEI, … | 2002 a 2015 (anos amostrados) |
-| `tipo_estab_1` | Tipo Estab (nome) | texto | Tipo de estabelecimento: nome (segunda coluna de mesmo título) | texto | 2002 a 2015 (anos amostrados) |
-| `ind_atividade_ano` | Ind Atividade Ano | texto | Indicador de estabelecimento que exerceu atividade no ano | 0 não, 1 sim | 2005 a 2015 (anos amostrados) |
-| `cnae_2_0_classe` | CNAE 2.0 Classe | texto | Classe de atividade econômica pela CNAE 2.0 | 5 dígitos | 2006 a 2015 (anos amostrados) |
-| `cnae_2_0_subclasse` | CNAE 2.0 Subclasse | texto | Subclasse de atividade econômica pela CNAE 2.0 | 7 dígitos | 2006 a 2015 (anos amostrados) |
-| `ibge_subsetor` | IBGE Subsetor | texto | Subsetor IBGE 80 do estabelecimento | 1 a 25 | 2015 (anos amostrados) |
-| `cep_estab` | CEP Estb | texto | CEP declarado pelo estabelecimento | 8 dígitos | 2015 (anos amostrados) |
+| `codigo_bairro_sp` | `Bairros SP` / `Bairros SP - Código` / `BAIRR SP` | texto | Código do bairro no município de São Paulo. | — | — |
+| `codigo_bairro_fortaleza` | `Bairros Fortaleza` / `Bairros Fortaleza - Código` / `BAIRRO FORT` | texto | Código do bairro no município de Fortaleza. | — | — |
+| `codigo_bairro_rj` | `Bairros RJ` / `Bairros RJ - Código` / `BAIRRO RJ` | texto | Código do bairro no município do Rio de Janeiro. | — | — |
+| `codigo_cnae_2_classe` | `CNAE 2.0 Classe` / `CNAE 2.0 Classe - Código` | texto | Código da classe de atividade econômica na CNAE 2.0 (5 dígitos). | — | — |
+| `codigo_cnae_95_classe` | `CNAE 95 Classe` / `CNAE 95 Classe - Código` / `CLAS CNAE 95` | texto | Código da classe de atividade econômica na CNAE 95 (5 dígitos). | — | — |
+| `codigo_distrito_sp` | `Distritos SP` / `Distritos SP - Código` / `DISTRITO SP` | texto | Código do distrito no município de São Paulo. | — | — |
+| `quantidade_vinculos_clt` | `Qtd Vínculos CLT` / `EST CLT OUT` | inteiro | Estoque de vínculos CLT e outros regimes ativos em 31/12. | vínculos | — |
+| `quantidade_vinculos_ativos` | `Qtd Vínculos Ativos` / `ESTOQUE` | inteiro | Estoque de vínculos ativos em 31/12. | vínculos | — |
+| `quantidade_vinculos_estatutarios` | `Qtd Vínculos Estatutários` / `ESTOQUE ESTA` | inteiro | Estoque de vínculos estatutários ativos em 31/12. | vínculos | — |
+| `indicador_atividade_ano` | `Ind Atividade Ano` / `Ind Atividade Ano - Código` | texto | Código indicador de atividade no ano (0 não, 1 sim, 9 não identificado). | — | — |
+| `indicador_cei_vinculado` | `Ind CEI Vinculado` / `Ind CEI Vinculado - Código` / `IND CEI VINC` | lógico | Indicador de CEI vinculado ao estabelecimento (1 verdadeiro, 0 falso). | — | — |
+| `indicador_participante_pat` | `Ind Estab Participa PAT` / `Ind Estab Participante PAT - Código` / `Ind Estab Participante PAT` / `IND PAT` | texto | Código indicador de participação no PAT (0 não, 1 sim, 9 não identificado). | — | — |
+| `indicador_rais_negativa` | `Ind Rais Negativa` / `Ind RAIS Negativa - Código` / `IND RAIS NEG` | texto | Código indicador de RAIS negativa (0 não, 1 sim, 2 código da fonte). | — | — |
+| `indicador_participante_simples` | `Ind Simples` / `Ind Estab Participante SIMPLES - Código` / `Ind Estab Participante SIMPLES` / `IND SIMPLES` | lógico | Indicador de estabelecimento optante pelo Simples Nacional (1 verdadeiro, 0 falso). | — | — |
+| `codigo_municipio_ibge_6` | `Município` / `Município - Código` / `MUNICIPIO` | texto | Código do município segundo o IBGE sem o dígito verificador (6 dígitos). | — | — |
+| `codigo_natureza_juridica` | `Natureza Jurídica` / `Natureza Jurídica - Código` / `NAT JURID` | texto | Código da natureza jurídica do estabelecimento (4 dígitos). | — | — |
+| `codigo_natureza_estabelecimento` | `NAT ESTB` | texto | Código da natureza do estabelecimento (layout de 1994). | — | — |
+| `codigo_regiao_adm_df` | `Regiões Adm DF` / `Região Adm DF - Código` / `Região Adm DF` / `REG ADM DF` | texto | Código da região administrativa do Distrito Federal. | — | — |
+| `codigo_cnae_2_subclasse` | `CNAE 2.0 Subclasse` / `CNAE 2.0 Subclasse - Codigo` | texto | Código da subclasse de atividade econômica na CNAE 2.0 (7 dígitos). | — | — |
+| `codigo_tamanho_estabelecimento` | `Tamanho Estabelecimento` / `Tamanho Estabelecimento - Código` / `TAMESTAB` | texto | Código da faixa de tamanho do estabelecimento pelo número de vínculos ativos em 31/12. | — | — |
+| `codigo_tipo_estabelecimento` | `Tipo Estab` / `Tipo Estabelecimento - Código` / `Tipo Estabelecimento` / `TIPO ESTBL` / `TIPO ESTB` | texto | Código do tipo de estabelecimento (1 CNPJ, 3 CEI, 5 CAEPF, 6 CNO, 9 não identificado). | — | — |
+| `nome_tipo_estabelecimento` | `Tipo Estab_1` | texto | Descrição do tipo de estabelecimento (segunda coluna de mesmo título nos layouts 2002 a 2022). | — | — |
+| `codigo_tipo_identificacao` | `TIPO IDENT` | texto | Código do tipo de identificação do estabelecimento (layouts 1985 a 1993). | — | — |
+| `codigo_ou_sigla_uf` | `UF` / `UF - Código` | texto | Unidade da federação do estabelecimento (sigla até 2001; código IBGE a partir de 2013). | — | — |
+| `codigo_subsetor_ibge` | `IBGE Subsetor` / `IBGE Subsetor - Código` / `SUBS IBGE` | texto | Código do subsetor econômico segundo o IBGE. | — | — |
+| `codigo_subatividade_ibge` | `SUBATIV IBGE` | texto | Código da subatividade econômica segundo o IBGE (layouts 1985 a 1994). | — | — |
+| `codigo_cep_estabelecimento` | `CEP Estab` | texto | CEP declarado pelo estabelecimento (preservado como texto). | — | — |
 
 ## No lake
 
 - Dataset `pdet/rais-estabelecimentos`, particionado por `ano`: `ano=2015/rais-estabelecimentos_2015.parquet`; um Parquet por ano. O ano vem do nome do arquivo.
-- O conversor extrai o TXT (7z ou ZIP), lê com DuckDB (latin-1, `;`) e grava tudo como texto. Se o cabeçalho não tem `municipio`, recusa o arquivo.
+- O conversor extrai o TXT (7z ou ZIP), lê com DuckDB (latin-1, `;` ou `,`) e aplica o contrato empacotado (`contratos/rais-estabelecimentos.columns.toml`, `schema_version = 2`), unificando sinônimos entre eras. Quantidades de vínculos são `int32`, indicadores binários estritos são `bool` e demais códigos permanecem `string`. Exige `codigo_municipio_ibge_6`.
 - Cabeçalhos com ` - Código` (2023 em diante) perdem o sufixo apenas para nomes conhecidos.
 - O cabeçalho de 2002 em diante tem dois títulos `Tipo Estab`; o segundo vira `tipo_estab_1`.
 - Chave: não há. Nulos: nenhum nas colunas da amostra.
@@ -144,7 +124,7 @@ Os nomes vêm do cabeçalho de cada arquivo, normalizado. Os layouts mudam muito
 ## Cuidados de uso
 
 - **Lacuna na amostra convertida.** Dos 41 anos do bruto, 19 foram convertidos e conferidos (os 16 da amostra mais 2023, 2024 e 2025); os outros 22 anos não foram convertidos nesta conferência.
-- **Tudo é texto, sem normalização de formato.** O conversor não converte tipos nem tira zeros à esquerda ou espaços: o mesmo código aparece como `1`, `01` ou `000001`, e valores decimais usam vírgula (`0000686,80`). Converta e normalize antes de comparar anos.
+- **Tipos no lake.** O conversor aplica `schema_version = 2`; `codigo_ou_sigla_uf` mistura sigla (até 2001) e código IBGE (a partir de 2013), e `indicador_rais_negativa` é `string` aparada (inclui código `2`).
 - **Nomes diferentes para o mesmo conceito.** O estoque de vínculos é `estoque` (1985 a 2001), `est_clt_out` e `estoque_esta` (2001) e `qtd_vinculos_*` (2002 em diante); `tamestab` e `tamanho_estabelecimento`; `nat_jurid` e `natureza_juridica`.
 - **Município vs UF.** `uf` falta nos anos 2002, 2005 e 2006 da amostra: derive a UF dos dois primeiros dígitos de `municipio`.
 - **Estoque ≠ vínculos totais.** O estoque conta vínculos ativos em 31/12. Para vínculos do ano, use `rais-vinculos`.

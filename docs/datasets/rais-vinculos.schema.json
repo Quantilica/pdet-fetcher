@@ -1,788 +1,485 @@
 {
   "fonte": "pdet",
   "dataset": "rais-vinculos",
-  "gerado_em": "2026-12-09T18:00:10+00:00",
+  "gerado_em": "2026-12-22T19:15:01+00:00",
   "particoes": [
     "ano",
     "regiao"
   ],
   "colunas": [
     {
-      "nome": "bairros_sp",
+      "nome": "codigo_bairro_sp",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "motivo_desligamento",
+      "nome": "codigo_bairro_fortaleza",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "distritos_sp",
+      "nome": "codigo_bairro_rj",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "vinculo_ativo_31_12",
+      "nome": "codigo_distrito_sp",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2022"
+      ]
     },
     {
-      "nome": "faixa_etaria",
+      "nome": "codigo_regiao_adm_df",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "faixa_remun_dezem_sm",
+      "nome": "codigo_municipio_ibge_6",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2022"
+      ]
     },
     {
-      "nome": "faixa_remun_media_sm",
+      "nome": "codigo_municipio_trabalho_ibge_6",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2022"
+      ]
     },
     {
-      "nome": "faixa_tempo_emprego",
+      "nome": "codigo_cbo_ocupacao",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "grau_instrucao_2005_1985",
+      "nome": "codigo_cbo_94",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2005"
+      ]
     },
     {
-      "nome": "mes_admissao",
+      "nome": "codigo_cbo_2002",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "mes_desligamento",
+      "nome": "codigo_cnae_95_classe",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "municipio",
+      "nome": "codigo_cnae_2_classe",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "nacionalidade",
+      "nome": "codigo_cnae_2_subclasse",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "vl_remun_dezembro_sm",
+      "nome": "codigo_subatividade_ibge",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2022"
+      ]
     },
     {
-      "nome": "vl_remun_media_sm",
+      "nome": "codigo_subsetor_ibge",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2022"
+      ]
     },
     {
-      "nome": "sexo_trabalhador",
+      "nome": "codigo_natureza_juridica",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2022"
+      ]
     },
     {
-      "nome": "tamanho_estabelecimento",
+      "nome": "codigo_tamanho_estabelecimento",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "tempo_emprego",
+      "nome": "codigo_tipo_estabelecimento",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "tipo_estab",
+      "nome": "nome_tipo_estabelecimento",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2022"
+      ]
     },
     {
-      "nome": "tipo_estab_1",
+      "nome": "indicador_cei_vinculado",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2022"
+        "bool"
+      ]
     },
     {
-      "nome": "tipo_vinculo",
+      "nome": "indicador_participante_simples",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+        "bool"
+      ]
     },
     {
-      "nome": "ibge_subatividade",
+      "nome": "codigo_sexo",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "1993"
+      ]
     },
     {
-      "nome": "ibge_subsetor",
+      "nome": "codigo_raca_cor",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "cbo_ocupacao",
+      "nome": "codigo_nacionalidade",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1985",
-      "periodo_fim": "1993"
+      ]
     },
     {
-      "nome": "cbo_94_ocupacao",
+      "nome": "codigo_ano_chegada_brasil",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "1994",
-      "periodo_fim": "2002"
-    },
-    {
-      "nome": "cnae_95_classe",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1994",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "faixa_hora_contrat",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1994",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "qtd_hora_contr",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1994",
-      "periodo_fim": "2025"
+      ]
     },
     {
       "nome": "idade",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1994",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "natureza_juridica",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1994",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "tipo_admissao",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1994",
-      "periodo_fim": "2022"
-    },
-    {
-      "nome": "bairros_fortaleza",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1996",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "bairros_rj",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1996",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "regioes_adm_df",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1996",
-      "periodo_fim": "2022"
-    },
-    {
-      "nome": "ind_cei_vinculado",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1999",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "vl_remun_dezembro_nom",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1999",
-      "periodo_fim": "2022"
-    },
-    {
-      "nome": "vl_remun_media_nom",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "1999",
-      "periodo_fim": "2022"
-    },
-    {
-      "nome": "ind_simples",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2001",
-      "periodo_fim": "2022"
-    },
-    {
-      "nome": "causa_afastamento_1",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2002",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "causa_afastamento_2",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2002",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "causa_afastamento_3",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2002",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "mun_trab",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2002",
-      "periodo_fim": "2022"
-    },
-    {
-      "nome": "qtd_dias_afastamento",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2002",
-      "periodo_fim": "2025"
-    },
-    {
-      "nome": "cbo_ocupacao_2002",
-      "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2003",
-      "periodo_fim": "2022"
+        "int32"
+      ]
     },
     {
-      "nome": "cnae_2_0_classe",
+      "nome": "codigo_faixa_etaria",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2004",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "cnae_2_0_subclasse",
+      "nome": "codigo_grau_instrucao_1985_2005",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2004",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "escolaridade_apos_2005",
+      "nome": "codigo_escolaridade_apos_2005",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2006",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "raca_cor",
+      "nome": "indicador_portador_deficiencia",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2006",
-      "periodo_fim": "2025"
+        "bool"
+      ]
     },
     {
-      "nome": "ind_portador_defic",
+      "nome": "codigo_tipo_deficiencia",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2007",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "tipo_defic",
+      "nome": "indicador_vinculo_ativo_31_12",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2007",
-      "periodo_fim": "2022"
+        "bool"
+      ]
     },
     {
-      "nome": "vl_rem_janeiro_cc",
+      "nome": "indicador_trabalho_intermitente",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+        "bool"
+      ]
     },
     {
-      "nome": "vl_rem_fevereiro_cc",
+      "nome": "indicador_trabalho_parcial",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+        "bool"
+      ]
     },
     {
-      "nome": "vl_rem_marco_cc",
+      "nome": "indicador_vinculo_abandonado",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+        "bool"
+      ]
     },
     {
-      "nome": "vl_rem_abril_cc",
+      "nome": "codigo_categoria_trabalhador",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+      ]
     },
     {
-      "nome": "vl_rem_maio_cc",
+      "nome": "codigo_tipo_vinculo",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+      ]
     },
     {
-      "nome": "vl_rem_junho_cc",
+      "nome": "codigo_tipo_admissao",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+      ]
     },
     {
-      "nome": "vl_rem_julho_cc",
+      "nome": "codigo_mes_admissao",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+      ]
     },
     {
-      "nome": "vl_rem_agosto_cc",
+      "nome": "codigo_mes_desligamento",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+      ]
     },
     {
-      "nome": "vl_rem_setembro_cc",
+      "nome": "codigo_motivo_desligamento",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+      ]
     },
     {
-      "nome": "vl_rem_outubro_cc",
+      "nome": "codigo_causa_afastamento_1",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+      ]
     },
     {
-      "nome": "vl_rem_novembro_cc",
+      "nome": "codigo_causa_afastamento_2",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2015",
-      "periodo_fim": "2019"
+      ]
     },
     {
-      "nome": "ano_chegada_brasil",
+      "nome": "codigo_causa_afastamento_3",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2016",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "ind_trab_parcial",
+      "nome": "quantidade_dias_afastamento",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2017",
-      "periodo_fim": "2022"
+        "int32"
+      ]
     },
     {
-      "nome": "ind_trab_intermitente",
+      "nome": "quantidade_horas_contratadas",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2017",
-      "periodo_fim": "2022"
+        "int32"
+      ]
     },
     {
-      "nome": "tipo_salario",
+      "nome": "codigo_faixa_horas_contratadas",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2018",
-      "periodo_fim": "2018"
+      ]
     },
     {
-      "nome": "vl_salario_contratual",
+      "nome": "tempo_emprego",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2018",
-      "periodo_fim": "2018"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_janeiro_sc",
+      "nome": "codigo_faixa_tempo_emprego",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "vl_rem_fevereiro_sc",
+      "nome": "codigo_faixa_remuneracao_dezembro_sm",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "vl_rem_marco_sc",
+      "nome": "codigo_faixa_remuneracao_media_sm",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "vl_rem_abril_sc",
+      "nome": "valor_remuneracao_dezembro_sm",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_maio_sc",
+      "nome": "valor_remuneracao_media_sm",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_junho_sc",
+      "nome": "valor_remuneracao_dezembro_nominal",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_julho_sc",
+      "nome": "valor_remuneracao_media_nominal",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_agosto_sc",
+      "nome": "codigo_tipo_salario",
       "tipos": [
         "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+      ]
     },
     {
-      "nome": "vl_rem_setembro_sc",
+      "nome": "valor_salario_contratual",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_outubro_sc",
+      "nome": "valor_remuneracao_janeiro_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_novembro_sc",
+      "nome": "valor_remuneracao_janeiro_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2020",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "cbo_2002_ocupacao",
+      "nome": "valor_remuneracao_fevereiro_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "ind_vinculo_ativo_31_12",
+      "nome": "valor_remuneracao_fevereiro_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "faixa_rem_media_sm",
+      "nome": "valor_remuneracao_marco_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "faixa_rem_dez_sm",
+      "nome": "valor_remuneracao_marco_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "ind_estabelecimento_participante_simples",
+      "nome": "valor_remuneracao_abril_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "municipio_trab",
+      "nome": "valor_remuneracao_abril_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "regiao_adm_df",
+      "nome": "valor_remuneracao_maio_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_dezembro_nom",
+      "nome": "valor_remuneracao_maio_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_dezembro_sm",
+      "nome": "valor_remuneracao_junho_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_media_nom",
+      "nome": "valor_remuneracao_junho_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "vl_rem_media_sm",
+      "nome": "valor_remuneracao_julho_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "sexo",
+      "nome": "valor_remuneracao_julho_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "tipo_admissao_trabalhador",
+      "nome": "valor_remuneracao_agosto_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "tipo_estabelecimento",
+      "nome": "valor_remuneracao_agosto_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "tipo_estabelecimento_nome",
+      "nome": "valor_remuneracao_setembro_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "tipo_deficiencia",
+      "nome": "valor_remuneracao_setembro_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "ind_trabalho_intermitente",
+      "nome": "valor_remuneracao_outubro_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "ind_trabalho_parcial",
+      "nome": "valor_remuneracao_outubro_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "ind_vinculo_abandonado",
+      "nome": "valor_remuneracao_novembro_cc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     },
     {
-      "nome": "categoria_trabalhador",
+      "nome": "valor_remuneracao_novembro_sc",
       "tipos": [
-        "string"
-      ],
-      "periodo_inicio": "2023",
-      "periodo_fim": "2025"
+        "float64"
+      ]
     }
-  ],
-  "arquivos": 945
+  ]
 }

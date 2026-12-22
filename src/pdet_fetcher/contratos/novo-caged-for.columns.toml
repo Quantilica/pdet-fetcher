@@ -1,0 +1,192 @@
+# Contrato de colunas do dataset pdet/novo-caged-for.
+
+[dataset]
+id = "novo-caged-for"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "competencia_movimentacao"
+nome_na_fonte = ["competênciamov"]
+tipo = "date"
+formato = "aaaamm"
+descricao = "Primeiro dia do mês da competência da movimentação (origem AAAAMM)."
+
+[[coluna]]
+nome = "codigo_regiao"
+nome_na_fonte = ["região"]
+tipo = "string"
+descricao = "Código IBGE da grande região (1 a 5; 9 ou 99 não identificado)."
+
+[[coluna]]
+nome = "codigo_uf"
+nome_na_fonte = ["uf"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código IBGE da unidade da federação (2 dígitos; 99 não identificado)."
+
+[[coluna]]
+nome = "codigo_municipio_ibge_6"
+nome_na_fonte = ["município"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código do município segundo o IBGE sem o dígito verificador (6 dígitos; 999999 não identificado)."
+
+[[coluna]]
+nome = "codigo_cnae_2_secao"
+nome_na_fonte = ["seção"]
+tipo = "string"
+descricao = "Letra da seção da CNAE 2.0 (A a U; Z não identificado)."
+
+[[coluna]]
+nome = "codigo_cnae_2_subclasse"
+nome_na_fonte = ["subclasse"]
+tipo = "string"
+descricao = "Código da subclasse da CNAE 2.0 (7 dígitos; 9999999 não identificado)."
+
+[[coluna]]
+nome = "saldo_movimentacao"
+nome_na_fonte = ["saldomovimentação"]
+tipo = "int32"
+unidade = "movimentações"
+descricao = "Saldo da movimentação (+1 admissão, -1 desligamento)."
+
+[[coluna]]
+nome = "codigo_cbo_2002"
+nome_na_fonte = ["cbo2002ocupação"]
+tipo = "string"
+descricao = "Código da ocupação segundo a CBO 2002 (6 dígitos; 999999 não identificado)."
+
+[[coluna]]
+nome = "codigo_categoria_trabalhador"
+nome_na_fonte = ["categoria"]
+tipo = "string"
+descricao = "Código da categoria do trabalhador (eSocial)."
+
+[[coluna]]
+nome = "codigo_grau_instrucao"
+nome_na_fonte = ["graudeinstrução"]
+tipo = "string"
+descricao = "Código do grau de instrução do trabalhador."
+
+[[coluna]]
+nome = "idade"
+nome_na_fonte = ["idade"]
+tipo = "int32"
+unidade = "anos"
+descricao = "Idade do trabalhador em anos."
+
+[[coluna]]
+nome = "quantidade_horas_contratuais"
+nome_na_fonte = ["horascontratuais"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "horas/semana"
+descricao = "Horas contratuais semanais."
+
+[[coluna]]
+nome = "codigo_raca_cor"
+nome_na_fonte = ["raçacor"]
+tipo = "string"
+descricao = "Código de raça ou cor do trabalhador."
+
+[[coluna]]
+nome = "sexo"
+nome_na_fonte = ["sexo"]
+tipo = "string"
+obrigatoria = true
+descricao = "Código do sexo do trabalhador (1 homem, 3 mulher, 9 não identificado)."
+
+[[coluna]]
+nome = "codigo_tipo_empregador"
+nome_na_fonte = ["tipoempregador"]
+tipo = "string"
+descricao = "Código do tipo de empregador (0 CNPJ raiz, 2 CPF, 9 não identificado)."
+
+[[coluna]]
+nome = "codigo_tipo_estabelecimento"
+nome_na_fonte = ["tipoestabelecimento"]
+tipo = "string"
+descricao = "Código do tipo de estabelecimento (1 CNPJ, 3 CAEPF, 4 CNO, 5 CEI, 9 não identificado)."
+
+[[coluna]]
+nome = "codigo_tipo_movimentacao"
+nome_na_fonte = ["tipomovimentação"]
+tipo = "string"
+descricao = "Código do tipo de movimentação."
+
+[[coluna]]
+nome = "codigo_tipo_deficiencia"
+nome_na_fonte = ["tipodedeficiência"]
+tipo = "string"
+descricao = "Código do tipo de deficiência do trabalhador."
+
+[[coluna]]
+nome = "indicador_trabalho_intermitente"
+nome_na_fonte = ["indtrabintermitente"]
+tipo = "string"
+descricao = "Código indicador de trabalhador intermitente (0 não, 1 sim, 9 não identificado)."
+
+[[coluna]]
+nome = "indicador_trabalho_parcial"
+nome_na_fonte = ["indtrabparcial"]
+tipo = "string"
+descricao = "Código indicador de trabalhador parcial (0 não, 1 sim, 9 não identificado)."
+
+[[coluna]]
+nome = "valor_salario"
+nome_na_fonte = ["salário"]
+tipo = "decimal(24,10)"
+separador_decimal = "ambos"
+unidade = "R$"
+descricao = "Salário mensal declarado em reais (até 10 casas decimais na fonte)."
+
+[[coluna]]
+nome = "codigo_tamanho_estabelecimento_janeiro"
+nome_na_fonte = ["tamestabjan"]
+tipo = "string"
+descricao = "Código da faixa de emprego do estabelecimento em janeiro."
+
+[[coluna]]
+nome = "indicador_aprendiz"
+nome_na_fonte = ["indicadoraprendiz"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de trabalhador aprendiz (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "codigo_origem_informacao"
+nome_na_fonte = ["origemdainformação"]
+tipo = "string"
+descricao = "Código da origem da declaração (1 eSocial, 2 CAGED, 3 Empregador Web)."
+
+[[coluna]]
+nome = "competencia_declarada"
+nome_na_fonte = ["competênciadec"]
+tipo = "date"
+formato = "aaaamm"
+descricao = "Primeiro dia do mês da competência da declaração (origem AAAAMM)."
+
+[[coluna]]
+nome = "indicador_fora_prazo"
+nome_na_fonte = ["indicadordeforadoprazo"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de declaração fora do prazo (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "codigo_unidade_salario"
+nome_na_fonte = ["unidadesaláriocódigo"]
+tipo = "string"
+descricao = "Código da unidade de pagamento da parte fixa da remuneração."
+
+[[coluna]]
+nome = "valor_salario_fixo"
+nome_na_fonte = ["valorsaláriofixo"]
+tipo = "decimal(24,10)"
+separador_decimal = "ambos"
+unidade = "R$"
+descricao = "Salário base referente à parte fixa da remuneração em reais (até 10 casas decimais na fonte)."

@@ -65,7 +65,7 @@ datasets = {
             },
         ),
     },
-    "caged-2020-exc": {
+    "novo-caged-exc": {
         "variations": (
             {
                 "path": BASE_PATH + "/NOVO CAGED",
@@ -79,7 +79,7 @@ datasets = {
             },
         ),
     },
-    "caged-2020-for": {
+    "novo-caged-for": {
         "variations": (
             {
                 "path": BASE_PATH + "/NOVO CAGED",
@@ -93,7 +93,7 @@ datasets = {
             },
         ),
     },
-    "caged-2020-mov": {
+    "novo-caged-mov": {
         "variations": (
             {
                 "path": BASE_PATH + "/NOVO CAGED",

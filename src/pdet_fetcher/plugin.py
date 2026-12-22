@@ -48,8 +48,12 @@ console = get_console()
 
 GROUPS = {
     "caged": {"name": "CAGED Histórico (até 2019)"},
-    "caged-2020": {"name": "Novo CAGED (a partir de 2020)"},
+    "novo-caged": {"name": "Novo CAGED (a partir de 2020)"},
     "rais": {"name": "RAIS (Vínculos e Estabelecimentos)"},
+}
+
+ALIASES: dict[str, list[str]] = {
+    "caged-2020": ["novo-caged"],
 }
 
 
@@ -66,7 +70,7 @@ _TOLERANT_LISTING = False
 
 _DOCS_LISTERS = {
     "caged": list_caged_docs,
-    "caged-2020": list_caged_2020_docs,
+    "novo-caged": list_caged_2020_docs,
     "rais": list_rais_docs,
 }
 
@@ -168,7 +172,7 @@ def pdet_path_builder(
         if is_doc:
             return get_caged_docs_filepath(entry, output_dir)
         return get_caged_filepath(entry, output_dir)
-    elif dataset is not None and dataset.startswith("caged-2020"):
+    elif dataset is not None and dataset.startswith(("novo-caged", "caged-2020")):
         if is_doc:
             return get_caged_2020_docs_filepath(entry, output_dir)
         return get_caged_2020_filepath(entry, output_dir)
@@ -262,7 +266,7 @@ fetcher = PdetApp(
         dominio="trabalho",
     ),
     groups_dict=GROUPS,
-    aliases_dict={},
+    aliases_dict=ALIASES,
     list_datasets=pdet_list_datasets,
     path_builder=pdet_path_builder,
     default_output=_DEFAULT_OUTPUT,
@@ -478,8 +482,8 @@ _DATASETS = {
         "has_uf": False,
         "encoding": "latin-1",
     },
-    "caged-2020": {
-        "glob_pattern": "caged-2020-*.*",
+    "novo-caged": {
+        "glob_pattern": "novo-caged-*.*",
         "has_uf": False,
         "encoding": "utf-8",
     },

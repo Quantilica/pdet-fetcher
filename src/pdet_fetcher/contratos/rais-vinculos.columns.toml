@@ -1,0 +1,556 @@
+# Contrato de colunas do dataset pdet/rais-vinculos.
+
+[dataset]
+id = "rais-vinculos"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "codigo_bairro_sp"
+nome_na_fonte = ["Bairros SP", "Bairros SP - Código"]
+tipo = "string"
+descricao = "Código do bairro no município de São Paulo."
+
+[[coluna]]
+nome = "codigo_bairro_fortaleza"
+nome_na_fonte = ["Bairros Fortaleza", "Bairros Fortaleza - Código"]
+tipo = "string"
+descricao = "Código do bairro no município de Fortaleza."
+
+[[coluna]]
+nome = "codigo_bairro_rj"
+nome_na_fonte = ["Bairros RJ", "Bairros RJ - Código"]
+tipo = "string"
+descricao = "Código do bairro no município do Rio de Janeiro."
+
+[[coluna]]
+nome = "codigo_distrito_sp"
+nome_na_fonte = ["Distritos SP", "Distritos SP - Código"]
+tipo = "string"
+descricao = "Código do distrito no município de São Paulo."
+
+[[coluna]]
+nome = "codigo_regiao_adm_df"
+nome_na_fonte = ["Regiões Adm DF", "Região Adm DF - Código", "Região Adm DF"]
+tipo = "string"
+descricao = "Código da região administrativa do Distrito Federal."
+
+[[coluna]]
+nome = "codigo_municipio_ibge_6"
+nome_na_fonte = ["Município", "Município - Código"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do município do estabelecimento segundo o IBGE sem o dígito verificador (6 dígitos)."
+
+[[coluna]]
+nome = "codigo_municipio_trabalho_ibge_6"
+nome_na_fonte = ["Mun Trab", "Município Trab - Código", "Município Trab"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do município do local de trabalho segundo o IBGE sem o dígito verificador (6 dígitos)."
+
+[[coluna]]
+nome = "codigo_cbo_ocupacao"
+nome_na_fonte = ["CBO Ocupação"]
+tipo = "string"
+descricao = "Código da ocupação segundo a CBO (layout de 1985 a 1993)."
+
+[[coluna]]
+nome = "codigo_cbo_94"
+nome_na_fonte = ["CBO 94 Ocupação"]
+tipo = "string"
+descricao = "Código da ocupação segundo a CBO 1994."
+
+[[coluna]]
+nome = "codigo_cbo_2002"
+nome_na_fonte = ["CBO Ocupação 2002", "CBO 2002 Ocupação - Código", "CBO 2002 Ocupação"]
+tipo = "string"
+descricao = "Código da ocupação segundo a CBO 2002 (6 dígitos)."
+
+[[coluna]]
+nome = "codigo_cnae_95_classe"
+nome_na_fonte = ["CNAE 95 Classe", "CNAE 95 Classe - Código"]
+tipo = "string"
+descricao = "Código da classe de atividade econômica na CNAE 95 (5 dígitos)."
+
+[[coluna]]
+nome = "codigo_cnae_2_classe"
+nome_na_fonte = ["CNAE 2.0 Classe", "CNAE 2.0 Classe - Código"]
+tipo = "string"
+descricao = "Código da classe de atividade econômica na CNAE 2.0 (5 dígitos)."
+
+[[coluna]]
+nome = "codigo_cnae_2_subclasse"
+nome_na_fonte = ["CNAE 2.0 Subclasse", "CNAE 2.0 Subclasse - Codigo"]
+tipo = "string"
+descricao = "Código da subclasse de atividade econômica na CNAE 2.0 (7 dígitos)."
+
+[[coluna]]
+nome = "codigo_subatividade_ibge"
+nome_na_fonte = ["IBGE Subatividade"]
+tipo = "string"
+descricao = "Código da subatividade econômica segundo o IBGE (layouts 1985 a 1993)."
+
+[[coluna]]
+nome = "codigo_subsetor_ibge"
+nome_na_fonte = ["IBGE Subsetor", "IBGE Subsetor - Código"]
+tipo = "string"
+descricao = "Código do subsetor econômico segundo o IBGE."
+
+[[coluna]]
+nome = "codigo_natureza_juridica"
+nome_na_fonte = ["Natureza Jurídica", "Natureza Jurídica - Código"]
+tipo = "string"
+descricao = "Código da natureza jurídica do estabelecimento (4 dígitos)."
+
+[[coluna]]
+nome = "codigo_tamanho_estabelecimento"
+nome_na_fonte = ["Tamanho Estabelecimento", "Tamanho Estabelecimento - Código"]
+tipo = "string"
+descricao = "Código da faixa de tamanho do estabelecimento pelo número de vínculos ativos em 31/12."
+
+[[coluna]]
+nome = "codigo_tipo_estabelecimento"
+nome_na_fonte = ["Tipo Estab", "Tipo Estabelecimento - Código", "Tipo Estabelecimento"]
+tipo = "string"
+descricao = "Código do tipo de estabelecimento (1 CNPJ, 3 CEI, 5 CAEPF, 6 CNO, 9 não identificado)."
+
+[[coluna]]
+nome = "nome_tipo_estabelecimento"
+nome_na_fonte = ["Tipo Estab_1", "Tipo Estabelecimento - Nome"]
+tipo = "string"
+descricao = "Descrição do tipo de estabelecimento."
+
+[[coluna]]
+nome = "indicador_cei_vinculado"
+nome_na_fonte = ["Ind CEI Vinculado", "Ind CEI Vinculado - Código"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de CEI vinculado ao estabelecimento (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "indicador_participante_simples"
+nome_na_fonte = ["Ind Simples", "Ind Estabelecimento Participante SIMPLES - Código", "Ind Estabelecimento Participante SIMPLES"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de estabelecimento optante pelo Simples Nacional (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "codigo_sexo"
+nome_na_fonte = ["Sexo Trabalhador", "Sexo - Código", "Sexo"]
+tipo = "string"
+descricao = "Código do sexo do trabalhador (1 masculino, 2 feminino, -1 ignorado)."
+
+[[coluna]]
+nome = "codigo_raca_cor"
+nome_na_fonte = ["Raça Cor", "Raça Cor - Código"]
+tipo = "string"
+descricao = "Código da raça ou cor do trabalhador."
+
+[[coluna]]
+nome = "codigo_nacionalidade"
+nome_na_fonte = ["Nacionalidade", "Nacionalidade - Código"]
+tipo = "string"
+descricao = "Código da nacionalidade do trabalhador."
+
+[[coluna]]
+nome = "codigo_ano_chegada_brasil"
+nome_na_fonte = ["Ano Chegada Brasil"]
+tipo = "string"
+descricao = "Ano de chegada ao Brasil declarado pelo trabalhador (preservado como texto; 0000 indica não aplicável e republicações recentes usam 1198)."
+
+[[coluna]]
+nome = "idade"
+nome_na_fonte = ["Idade"]
+tipo = "int32"
+unidade = "anos"
+descricao = "Idade do trabalhador em anos."
+
+[[coluna]]
+nome = "codigo_faixa_etaria"
+nome_na_fonte = ["Faixa Etária", "Faixa Etária - Código"]
+tipo = "string"
+descricao = "Código da faixa etária do trabalhador."
+
+[[coluna]]
+nome = "codigo_grau_instrucao_1985_2005"
+nome_na_fonte = ["Grau Instrução 2005-1985"]
+tipo = "string"
+descricao = "Código do grau de instrução do trabalhador (layouts 1985 a 2005)."
+
+[[coluna]]
+nome = "codigo_escolaridade_apos_2005"
+nome_na_fonte = ["Escolaridade após 2005", "Escolaridade Após 2005 - Código", "Escolaridade Após 2005"]
+tipo = "string"
+descricao = "Código da escolaridade do trabalhador (layouts a partir de 2006)."
+
+[[coluna]]
+nome = "indicador_portador_deficiencia"
+nome_na_fonte = ["Ind Portador Defic", "Ind Portador Defic - Código"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de trabalhador com deficiência (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "codigo_tipo_deficiencia"
+nome_na_fonte = ["Tipo Defic", "Tipo Deficiência - Código", "Tipo Deficiência"]
+tipo = "string"
+descricao = "Código do tipo de deficiência do trabalhador."
+
+[[coluna]]
+nome = "indicador_vinculo_ativo_31_12"
+nome_na_fonte = ["Vínculo Ativo 31/12", "Ind Vínculo Ativo 31/12 - Código", "Ind Vínculo Ativo 31/12"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de vínculo empregatício ativo em 31 de dezembro (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "indicador_trabalho_intermitente"
+nome_na_fonte = ["Ind Trab Intermitente", "Ind Trabalho Intermitente - Código", "Ind Trabalho Intermitente"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de contrato de trabalho intermitente (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "indicador_trabalho_parcial"
+nome_na_fonte = ["Ind Trab Parcial", "Ind Trabalho Parcial - Código", "Ind Trabalho Parcial"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de contrato de trabalho em regime parcial (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "indicador_vinculo_abandonado"
+nome_na_fonte = ["Ind Vínculo Abandonado - Código", "Ind Vínculo Abandonado"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de vínculo abandonado (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "codigo_categoria_trabalhador"
+nome_na_fonte = ["Categoria Trabalhador - Código", "Categoria Trabalhador"]
+tipo = "string"
+descricao = "Código da categoria do trabalhador (eSocial)."
+
+[[coluna]]
+nome = "codigo_tipo_vinculo"
+nome_na_fonte = ["Tipo Vínculo", "Tipo Vínculo - Código"]
+tipo = "string"
+descricao = "Código do tipo de vínculo empregatício."
+
+[[coluna]]
+nome = "codigo_tipo_admissao"
+nome_na_fonte = ["Tipo Admissão", "Tipo Admissão Trabalhador - Código", "Tipo Admissão Trabalhador"]
+tipo = "string"
+descricao = "Código do tipo de admissão do trabalhador."
+
+[[coluna]]
+nome = "codigo_mes_admissao"
+nome_na_fonte = ["Mês Admissão", "Mês Admissão - Código"]
+tipo = "string"
+descricao = "Código do mês de admissão (00 para não admitido no ano, 01 a 12)."
+
+[[coluna]]
+nome = "codigo_mes_desligamento"
+nome_na_fonte = ["Mês Desligamento", "Mês Desligamento - Código"]
+tipo = "string"
+descricao = "Código do mês de desligamento (00 para não desligado no ano, 01 a 12)."
+
+[[coluna]]
+nome = "codigo_motivo_desligamento"
+nome_na_fonte = ["Motivo Desligamento", "Motivo Desligamento - Código"]
+tipo = "string"
+descricao = "Código do motivo do desligamento."
+
+[[coluna]]
+nome = "codigo_causa_afastamento_1"
+nome_na_fonte = ["Causa Afastamento 1", "Causa Afastamento 1 - Código"]
+tipo = "string"
+descricao = "Código da primeira causa de afastamento no ano."
+
+[[coluna]]
+nome = "codigo_causa_afastamento_2"
+nome_na_fonte = ["Causa Afastamento 2", "Causa Afastamento 2 - Código"]
+tipo = "string"
+descricao = "Código da segunda causa de afastamento no ano."
+
+[[coluna]]
+nome = "codigo_causa_afastamento_3"
+nome_na_fonte = ["Causa Afastamento 3", "Causa Afastamento 3 - Código"]
+tipo = "string"
+descricao = "Código da terceira causa de afastamento no ano."
+
+[[coluna]]
+nome = "quantidade_dias_afastamento"
+nome_na_fonte = ["Qtd Dias Afastamento"]
+tipo = "int32"
+unidade = "dias"
+descricao = "Quantidade total de dias de afastamento no ano."
+
+[[coluna]]
+nome = "quantidade_horas_contratadas"
+nome_na_fonte = ["Qtd Hora Contr"]
+tipo = "int32"
+unidade = "horas/semana"
+descricao = "Quantidade de horas contratuais por semana."
+
+[[coluna]]
+nome = "codigo_faixa_horas_contratadas"
+nome_na_fonte = ["Faixa Hora Contrat", "Faixa Hora Contrat - Código"]
+tipo = "string"
+descricao = "Código da faixa de horas contratuais semanais."
+
+[[coluna]]
+nome = "tempo_emprego"
+nome_na_fonte = ["Tempo Emprego"]
+tipo = "float64"
+obrigatoria = true
+separador_decimal = "ambos"
+unidade = "meses"
+descricao = "Tempo de emprego do trabalhador no estabelecimento, em meses."
+
+[[coluna]]
+nome = "codigo_faixa_tempo_emprego"
+nome_na_fonte = ["Faixa Tempo Emprego", "Faixa Tempo Emprego - Código"]
+tipo = "string"
+descricao = "Código da faixa de tempo de emprego."
+
+[[coluna]]
+nome = "codigo_faixa_remuneracao_dezembro_sm"
+nome_na_fonte = ["Faixa Remun Dezem (SM)", "Faixa Rem Dez (SM) - Código", "Faixa Rem Dez (SM)"]
+tipo = "string"
+descricao = "Código da faixa de remuneração de dezembro em salários mínimos."
+
+[[coluna]]
+nome = "codigo_faixa_remuneracao_media_sm"
+nome_na_fonte = ["Faixa Remun Média (SM)", "Faixa Rem Média (SM) - Código", "Faixa Rem Média (SM)"]
+tipo = "string"
+descricao = "Código da faixa de remuneração média no ano em salários mínimos."
+
+[[coluna]]
+nome = "valor_remuneracao_dezembro_sm"
+nome_na_fonte = ["Vl Remun Dezembro (SM)", "Vl Rem Dezembro (SM)"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "salários mínimos"
+descricao = "Remuneração de dezembro em salários mínimos."
+
+[[coluna]]
+nome = "valor_remuneracao_media_sm"
+nome_na_fonte = ["Vl Remun Média (SM)", "Vl Rem Média (SM)"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "salários mínimos"
+descricao = "Remuneração média no ano em salários mínimos."
+
+[[coluna]]
+nome = "valor_remuneracao_dezembro_nominal"
+nome_na_fonte = ["Vl Remun Dezembro Nom", "Vl Rem Dezembro Nom"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de dezembro em reais."
+
+[[coluna]]
+nome = "valor_remuneracao_media_nominal"
+nome_na_fonte = ["Vl Remun Média Nom", "Vl Rem Média Nom"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal média no ano em reais."
+
+[[coluna]]
+nome = "codigo_tipo_salario"
+nome_na_fonte = ["Tipo Salário"]
+tipo = "string"
+descricao = "Código do tipo de salário contratual (layout de 2018)."
+
+[[coluna]]
+nome = "valor_salario_contratual"
+nome_na_fonte = ["Vl Salário Contratual"]
+tipo = "float64"
+separador_decimal = ","
+unidade = "BRL"
+descricao = "Valor do salário contratual em reais (layout de 2018)."
+
+[[coluna]]
+nome = "valor_remuneracao_janeiro_cc"
+nome_na_fonte = ["Vl Rem Janeiro CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de janeiro em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_janeiro_sc"
+nome_na_fonte = ["Vl Rem Janeiro SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de janeiro em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_fevereiro_cc"
+nome_na_fonte = ["Vl Rem Fevereiro CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de fevereiro em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_fevereiro_sc"
+nome_na_fonte = ["Vl Rem Fevereiro SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de fevereiro em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_marco_cc"
+nome_na_fonte = ["Vl Rem Março CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de março em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_marco_sc"
+nome_na_fonte = ["Vl Rem Março SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de março em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_abril_cc"
+nome_na_fonte = ["Vl Rem Abril CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de abril em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_abril_sc"
+nome_na_fonte = ["Vl Rem Abril SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de abril em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_maio_cc"
+nome_na_fonte = ["Vl Rem Maio CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de maio em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_maio_sc"
+nome_na_fonte = ["Vl Rem Maio SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de maio em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_junho_cc"
+nome_na_fonte = ["Vl Rem Junho CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de junho em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_junho_sc"
+nome_na_fonte = ["Vl Rem Junho SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de junho em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_julho_cc"
+nome_na_fonte = ["Vl Rem Julho CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de julho em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_julho_sc"
+nome_na_fonte = ["Vl Rem Julho SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de julho em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_agosto_cc"
+nome_na_fonte = ["Vl Rem Agosto CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de agosto em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_agosto_sc"
+nome_na_fonte = ["Vl Rem Agosto SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de agosto em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_setembro_cc"
+nome_na_fonte = ["Vl Rem Setembro CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de setembro em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_setembro_sc"
+nome_na_fonte = ["Vl Rem Setembro SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de setembro em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_outubro_cc"
+nome_na_fonte = ["Vl Rem Outubro CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de outubro em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_outubro_sc"
+nome_na_fonte = ["Vl Rem Outubro SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de outubro em reais (coluna SC, conforme layout de 2020 em diante)."
+
+[[coluna]]
+nome = "valor_remuneracao_novembro_cc"
+nome_na_fonte = ["Vl Rem Novembro CC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de novembro em reais (coluna CC, conforme layout de 2015 a 2019)."
+
+[[coluna]]
+nome = "valor_remuneracao_novembro_sc"
+nome_na_fonte = ["Vl Rem Novembro SC"]
+tipo = "float64"
+separador_decimal = "ambos"
+unidade = "BRL"
+descricao = "Remuneração nominal de novembro em reais (coluna SC, conforme layout de 2020 em diante)."

@@ -85,8 +85,8 @@ def raw(tmp_path: Path) -> Path:
     _raw(root, "caged-ajustes", "caged-ajustes_2002@20171107.zip", CAGED_CSV)
     _raw(
         root,
-        "caged-2020-mov",
-        "caged-2020-mov_202001@20260608.zip",
+        "novo-caged-mov",
+        "novo-caged-mov_202001@20260608.zip",
         NOVO_CAGED_CSV,
         encoding="utf-8",
     )
@@ -184,10 +184,10 @@ def test_convert_writes_hive_layout(raw: Path, lake: Path) -> None:
         _dataset_dir(lake, "caged") / "ano=2019" / "mes=01" / "caged_201901.parquet"
     ).is_file()
     assert (
-        _dataset_dir(lake, "caged-2020-mov")
+        _dataset_dir(lake, "novo-caged-mov")
         / "ano=2020"
         / "mes=01"
-        / "caged-2020-mov_202001.parquet"
+        / "novo-caged-mov_202001.parquet"
     ).is_file()
     assert (
         _dataset_dir(lake, "caged-ajustes")
@@ -224,26 +224,48 @@ def test_rais_rows_and_text_columns(raw: Path, lake: Path) -> None:
 
     frame = scan_dataset(_dataset_dir(lake, "rais-vinculos")).collect()
     assert frame.height == 6
-    assert {"municipio", "tempo_emprego", "ano", "regiao"} <= set(frame.columns)
+    assert {"codigo_municipio_ibge_6", "tempo_emprego", "ano", "regiao"} <= set(
+        frame.columns
+    )
     assert sorted(frame["ano"].unique().to_list()) == [2024, 2025]
     assert "sul" in frame["regiao"].to_list()
 
 
 def test_caged_keeps_text_and_zero_padded_month(raw: Path, lake: Path) -> None:
+    from decimal import Decimal
+
     converter.convert(raw, lake, datasets=["caged"])
 
     frame = scan_dataset(_dataset_dir(lake, "caged")).collect()
     assert frame.height == 2
     assert frame["mes"].unique().to_list() == ["01"]
-    assert sorted(frame["salario_mensal"].to_list()) == ["1.500,00", "2.000,00"]
+    assert sorted(frame["valor_salario_mensal"].to_list()) == [
+        Decimal("1500.00"),
+        Decimal("2000.00"),
+    ]
 
 
 def test_novo_caged_is_read_as_utf8(raw: Path, lake: Path) -> None:
-    result = converter.convert(raw, lake, datasets=["caged-2020-mov"])
+    from datetime import date
+    from decimal import Decimal
+
+    result = converter.convert(raw, lake, datasets=["novo-caged-mov"])
 
     assert result.errors == []
-    frame = scan_dataset(_dataset_dir(lake, "caged-2020-mov")).collect()
-    assert {"competenciamov", "municipio", "salario"} <= set(frame.columns)
+    frame = scan_dataset(_dataset_dir(lake, "novo-caged-mov")).collect()
+    assert {
+        "competencia_movimentacao",
+        "codigo_municipio_ibge_6",
+        "valor_salario",
+    } <= set(frame.columns)
+    assert frame["competencia_movimentacao"].to_list() == [
+        date(2020, 1, 1),
+        date(2020, 1, 1),
+    ]
+    assert sorted(frame["valor_salario"].to_list()) == [
+        Decimal("1500.0000000000"),
+        Decimal("2000.0000000000"),
+    ]
     assert frame.height == 2
 
 
@@ -262,7 +284,7 @@ def test_rais_2026_comma_format_is_converted(tmp_path: Path, lake: Path) -> None
     frame = scan_dataset(_dataset_dir(lake, "rais-vinculos")).collect()
     assert frame.height == 2
     assert "tempo_emprego" in frame.columns
-    assert "municipio" in frame.columns
+    assert "codigo_municipio_ibge_6" in frame.columns
     assert "municipio_codigo" not in frame.columns
 
 
@@ -352,7 +374,7 @@ def test_7z_comt_member_is_converted(
     assert (result.converted, result.errors) == (1, [])
     frame = scan_dataset(_dataset_dir(lake, dataset_id)).collect()
     assert frame.height == 2
-    assert "municipio" in frame.columns
+    assert "codigo_municipio_ibge_6" in frame.columns
 
 
 # --- conformance and idempotence --------------------------------------------------
@@ -467,12 +489,18 @@ def _normalized(header: list[str]) -> list[str]:
 
 
 def _published_headers() -> list[tuple[str, list[str]]]:
+    legacy_to_new = {
+        "caged-2020-exc": "novo-caged-exc",
+        "caged-2020-for": "novo-caged-for",
+        "caged-2020-mov": "novo-caged-mov",
+    }
     headers = []
     for line in (
         (DATA_DIR / "pdet_headers.tsv").read_text(encoding="utf-8").splitlines()
     ):
         if line and not line.startswith("#"):
             dataset, _first, _last, header = line.split("\t", 3)
+            dataset = legacy_to_new.get(dataset, dataset)
             headers.append((dataset, _normalized(_parse_header(header))))
     for line in (
         (DATA_DIR / "rais_vinculos_headers.tsv")
@@ -518,6 +546,47 @@ def test_cli_convert_end_to_end(raw: Path, lake: Path) -> None:
 
     assert result.exit_code == 0, result.output
     assert check_dataset(_dataset_dir(lake, "caged")) == []
+
+
+def test_legacy_caged_2020_and_novo_caged_dedup_prefers_new_layout(
+    tmp_path: Path, lake: Path
+) -> None:
+    root = tmp_path / "raw"
+    # Mesma competência e mesmo carimbo: o layout novo vence o legado.
+    _raw(
+        root,
+        "caged-2020-mov",
+        "caged-2020-mov_202001@20260608.zip",
+        NOVO_CAGED_CSV,
+        encoding="utf-8",
+    )
+    _raw(
+        root,
+        "novo-caged-mov",
+        "novo-caged-mov_202001@20260608.zip",
+        NOVO_CAGED_CSV + "202001;292740;3;1800,00\n",
+        encoding="utf-8",
+    )
+    # Outra competência só no legado ainda converte com chave canônica.
+    _raw(
+        root,
+        "caged-2020-mov",
+        "caged-2020-mov_202002@20260608.zip",
+        NOVO_CAGED_CSV,
+        encoding="utf-8",
+    )
+
+    result = converter.convert(root, lake, datasets=["novo-caged-mov"])
+
+    assert (result.converted, result.errors) == (2, [])
+    base = _dataset_dir(lake, "novo-caged-mov")
+    assert sorted(p.name for p in base.rglob("*.parquet")) == [
+        "novo-caged-mov_202001.parquet",
+        "novo-caged-mov_202002.parquet",
+    ]
+    df = scan_dataset(base).collect()
+    assert df.filter(df["mes"] == "01").height == 3
+    assert df.filter(df["mes"] == "02").height == 2
 
 
 def test_cli_convert_exits_1_on_errors(raw: Path, lake: Path) -> None:

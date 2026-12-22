@@ -8,7 +8,7 @@ partition comes from the file's own name or folder, never from its rows:
   (``rais-vinculos_2025-sul@20260513.7z`` -> ``ano=2025/regiao=sul``; a file
   without region goes to ``regiao=__HIVE_DEFAULT_PARTITION__``);
 * ``rais-estabelecimentos``: ``ano=``;
-* ``caged``, ``caged-ajustes`` and ``caged-2020-*``: ``ano=`` and ``mes=``
+* ``caged``, ``caged-ajustes`` and ``novo-caged-*``: ``ano=`` and ``mes=``
   (``caged_201901@20260603.7z`` -> ``ano=2019/mes=01``; files published per
   year, such as ``caged-ajustes_2002``, go to ``mes=__HIVE_DEFAULT_PARTITION__``).
 
@@ -21,12 +21,16 @@ import re
 import unicodedata
 import zipfile
 from dataclasses import dataclass, field
+from functools import cache
+from importlib import resources
 from pathlib import Path
 
 try:
     import duckdb
     from quantilica.analytics.lake import LakeError, LakeWriter
+    from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
+        SCHEMA_VERSION,
         DatasetDescriptor,
         composite_file_key,
         partition_types_for,
@@ -45,6 +49,26 @@ from pdet_fetcher.constants import (
 )
 
 SOURCE_ID = "pdet"
+
+CONTRACTS_PACKAGE = "pdet_fetcher"
+CONTRACTS_DIR = "contratos"
+CONTRACT_SUFFIX = ".columns.toml"
+
+
+@cache
+def contrato(dataset_id: str) -> DataContract:
+    """Contrato de colunas empacotado de ``dataset_id`` (em cache)."""
+    resource = (
+        resources.files(CONTRACTS_PACKAGE)
+        / CONTRACTS_DIR
+        / f"{dataset_id}{CONTRACT_SUFFIX}"
+    )
+    if not resource.is_file():
+        raise FileNotFoundError(
+            f"sem contrato de colunas empacotado para {dataset_id!r}"
+        )
+    return DataContract.from_toml(resource.read_text(encoding="utf-8"))
+
 
 # Raw files are archives; the ``.manifest.json`` sidecars next to them are not.
 ARCHIVE_SUFFIXES = frozenset({".7z", ".zip"})
@@ -103,6 +127,13 @@ RAIS_RENAME = _drop_codigo_suffix(
     RAIS_VINCULOS_HEADER_NAMES, RAIS_ESTABELECIMENTOS_HEADER_NAMES
 )
 
+# REMOVER após concluir a renomeação do bruto (caged-2020-* -> novo-caged-*).
+LEGACY_DATASET_DIRS: dict[str, str] = {
+    "novo-caged-exc": "caged-2020-exc",
+    "novo-caged-for": "caged-2020-for",
+    "novo-caged-mov": "caged-2020-mov",
+}
+
 # ``required`` holds the normalized column names that every published layout of the
 # dataset has; a file whose header lacks them (an HTML error page saved as CSV, a
 # comma-separated file read as semicolon) is rejected before anything is written.
@@ -131,7 +162,7 @@ SPECS: dict[str, DatasetSpec] = {
                 required=("municipio", "sexo"),
                 encoding="utf-8",
             )
-            for dataset_id in ("caged-2020-exc", "caged-2020-for", "caged-2020-mov")
+            for dataset_id in ("novo-caged-exc", "novo-caged-for", "novo-caged-mov")
         ),
     )
 }
@@ -204,6 +235,16 @@ def _stamp(path: Path) -> str:
     return match["stamp"] if match else ""
 
 
+def canonical_file_key(spec: DatasetSpec, path: Path) -> str:
+    """File key of ``path``, normalizing legacy ``caged-2020-*`` names."""
+    key = composite_file_key(path)
+    # REMOVER após concluir a renomeação do bruto.
+    legacy = LEGACY_DATASET_DIRS.get(spec.dataset_id)
+    if legacy and key.startswith(f"{legacy}_"):
+        return f"{spec.dataset_id}_{key[len(legacy) + 1 :]}"
+    return key
+
+
 def latest_files(dataset_dir: Path) -> list[Path]:
     """Archives under ``dataset_dir``, keeping the newest ``@date`` per file key.
 
@@ -218,6 +259,27 @@ def latest_files(dataset_dir: Path) -> list[Path]:
         if key not in newest or _stamp(path) >= _stamp(newest[key]):
             newest[key] = path
     return sorted(newest.values())
+
+
+def _latest_for_spec(input_dir: Path, spec: DatasetSpec) -> list[tuple[Path, str]]:
+    """Latest archives for ``spec``, merging legacy ``caged-2020-*`` dir if present."""
+    candidates: list[tuple[Path, bool]] = []
+    new_dir = input_dir / spec.dataset_id
+    if new_dir.is_dir():
+        candidates.extend((p, True) for p in latest_files(new_dir))
+    # REMOVER após concluir a renomeação do bruto.
+    legacy = LEGACY_DATASET_DIRS.get(spec.dataset_id)
+    if legacy:
+        legacy_dir = input_dir / legacy
+        if legacy_dir.is_dir():
+            candidates.extend((p, False) for p in latest_files(legacy_dir))
+    chosen: dict[str, tuple[tuple[str, bool, str], Path]] = {}
+    for path, is_new in candidates:
+        key = canonical_file_key(spec, path)
+        rank = (_stamp(path), is_new, str(path))
+        if key not in chosen or rank >= chosen[key][0]:
+            chosen[key] = (rank, path)
+    return sorted((path, key) for key, (_rank, path) in chosen.items())
 
 
 class LakeConverter:
@@ -275,12 +337,10 @@ class LakeConverter:
         force: bool,
         result: ConvertResult,
     ) -> None:
-        dataset_dir = input_dir / spec.dataset_id
-        if not dataset_dir.is_dir():
-            return
-        files = latest_files(dataset_dir)
+        files = _latest_for_spec(input_dir, spec)
         if not files:
             return
+        tipado = contrato(spec.dataset_id)
         writer = LakeWriter(
             lake_dir / SOURCE_ID / spec.dataset_id,
             DatasetDescriptor(
@@ -289,18 +349,29 @@ class LakeConverter:
                 alias=spec.alias,
                 partition_keys=list(spec.partition_keys),
                 partition_types=spec.partition_types,
+                contract_id=spec.dataset_id,
+                contract_version=tipado.version,
+                schema_version=SCHEMA_VERSION,
             ),
             force=force,
         )
         # Uma conexão DuckDB por dataset (``LakeWriter.session()``), não por arquivo.
         with writer.session():
-            for path in files:
+            for path, key in files:
                 try:
-                    written = self._write(writer, spec, path)
+                    written = self._write(writer, spec, path, tipado, file_key_name=key)
                 except (LakeError, OSError, zipfile.BadZipFile, duckdb.Error) as exc:
                     message = str(exc).strip()
-                    first_line = message.splitlines()[0] if message else repr(exc)
-                    result.errors.append(f"{path.name}: {first_line}")
+                    text = (
+                        " | ".join(
+                            line.strip()
+                            for line in message.splitlines()
+                            if line.strip()
+                        )
+                        if message
+                        else repr(exc)
+                    )
+                    result.errors.append(f"{path.name}: {text}")
                     continue
                 if written.status == "skipped":
                     result.skipped += 1
@@ -308,12 +379,19 @@ class LakeConverter:
                     result.converted += 1
 
     @staticmethod
-    def _write(writer: LakeWriter, spec: DatasetSpec, path: Path):
+    def _write(
+        writer: LakeWriter,
+        spec: DatasetSpec,
+        path: Path,
+        tipado: DataContract,
+        *,
+        file_key_name: str | None = None,
+    ):
         """Write ``path``, retrying RAIS files with a comma when ``;`` finds no header.
 
         The header check runs before anything is written, so a failed attempt
-        leaves no trace in the lake. A real failure (corrupt archive, HTML page)
-        fails both attempts and reports the first error.
+        leaves no trace in the lake. A cast failure is never retried with a
+        different separator; other failures report the first error.
         """
         separators = [spec.separator]
         if spec.dataset_id.startswith("rais-"):
@@ -324,14 +402,16 @@ class LakeConverter:
                 return writer.write_duckdb(
                     path,
                     partitions=partitions_for(spec, path),
+                    file_key_name=file_key_name,
                     separator=separator,
                     encoding=spec.encoding,
                     header=spec.header,
-                    rename=spec.rename,
-                    required=spec.required,
+                    contract=tipado,
                     converter=f"pdet-fetcher {__version__}",
                 )
             except LakeError as exc:
+                if "falha de cast" in str(exc):
+                    raise
                 first_error = first_error or exc
         raise first_error  # type: ignore[misc]
 

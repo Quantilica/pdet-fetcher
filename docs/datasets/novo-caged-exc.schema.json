@@ -1,68 +1,68 @@
 {
   "fonte": "pdet",
-  "dataset": "caged-2020-for",
-  "gerado_em": "2026-11-10T14:24:52+00:00",
+  "dataset": "novo-caged-exc",
+  "gerado_em": "2026-12-22T14:31:53+00:00",
   "particoes": [
     "ano",
     "mes"
   ],
   "colunas": [
     {
-      "nome": "competenciamov",
+      "nome": "competencia_movimentacao",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "codigo_regiao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regiao",
+      "nome": "codigo_uf",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "uf",
+      "nome": "codigo_municipio_ibge_6",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "municipio",
+      "nome": "codigo_cnae_2_secao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "secao",
+      "nome": "codigo_cnae_2_subclasse",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "subclasse",
+      "nome": "saldo_movimentacao",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "codigo_cbo_2002",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "saldomovimentacao",
+      "nome": "codigo_categoria_trabalhador",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "cbo2002ocupacao",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "categoria",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "graudeinstrucao",
+      "nome": "codigo_grau_instrucao",
       "tipos": [
         "string"
       ]
@@ -70,17 +70,17 @@
     {
       "nome": "idade",
       "tipos": [
-        "string"
+        "int32"
       ]
     },
     {
-      "nome": "horascontratuais",
+      "nome": "quantidade_horas_contratuais",
       "tipos": [
-        "string"
+        "float64"
       ]
     },
     {
-      "nome": "racacor",
+      "nome": "codigo_raca_cor",
       "tipos": [
         "string"
       ]
@@ -92,87 +92,99 @@
       ]
     },
     {
-      "nome": "tipoempregador",
+      "nome": "codigo_tipo_empregador",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tipoestabelecimento",
+      "nome": "codigo_tipo_estabelecimento",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tipomovimentacao",
+      "nome": "codigo_tipo_movimentacao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tipodedeficiencia",
+      "nome": "codigo_tipo_deficiencia",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "indtrabintermitente",
+      "nome": "indicador_trabalho_intermitente",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "indtrabparcial",
+      "nome": "indicador_trabalho_parcial",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "salario",
+      "nome": "valor_salario",
+      "tipos": [
+        "decimal128(24, 10)"
+      ]
+    },
+    {
+      "nome": "codigo_tamanho_estabelecimento_janeiro",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tamestabjan",
+      "nome": "indicador_aprendiz",
+      "tipos": [
+        "bool"
+      ]
+    },
+    {
+      "nome": "codigo_origem_informacao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "indicadoraprendiz",
+      "nome": "competencia_declarada",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "competencia_exclusao",
+      "tipos": [
+        "date32[day]"
+      ]
+    },
+    {
+      "nome": "indicador_exclusao",
+      "tipos": [
+        "bool"
+      ]
+    },
+    {
+      "nome": "indicador_fora_prazo",
+      "tipos": [
+        "bool"
+      ]
+    },
+    {
+      "nome": "codigo_unidade_salario",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "origemdainformacao",
+      "nome": "valor_salario_fixo",
       "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "competenciadec",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "indicadordeforadoprazo",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "unidadesalariocodigo",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "valorsalariofixo",
-      "tipos": [
-        "string"
+        "decimal128(24, 10)"
       ]
     }
   ],

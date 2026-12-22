@@ -54,9 +54,9 @@ def test_list_caged_2020_yields_uppercase_files(ftp_listing):
     y2025 = [e for e in entries if e["year"] == "2025"]
     assert len(y2025) == 3
     assert {e["dataset"] for e in y2025} == {
-        "caged-2020-exc",
-        "caged-2020-for",
-        "caged-2020-mov",
+        "novo-caged-exc",
+        "novo-caged-for",
+        "novo-caged-mov",
     }
     assert all(e["month"] == "01" for e in y2025)
     assert all(e["name"].startswith("CAGED") for e in y2025)
@@ -76,16 +76,16 @@ def test_pdet_path_builder_caged_2020(ftp_listing, tmp_path):
     entry = next(
         e
         for e in fetch.list_caged_2020()
-        if e["dataset"] == "caged-2020-mov" and e["year"] == "2025"
+        if e["dataset"] == "novo-caged-mov" and e["year"] == "2025"
     )
     local = plugin.pdet_path_builder(tmp_path, entry, None)
     expected_name = get_caged_2020_filename(entry)
-    assert local == tmp_path / "caged-2020-mov" / "2025" / expected_name
+    assert local == tmp_path / "novo-caged-mov" / "2025" / expected_name
     assert local == get_caged_2020_filepath(entry, tmp_path)
 
 
 def test_pdetcaged_2020_check_entry_download_not_present(ftp_listing, tmp_path):
-    entry = next(e for e in fetch.list_caged_2020() if e["dataset"] == "caged-2020-mov")
+    entry = next(e for e in fetch.list_caged_2020() if e["dataset"] == "novo-caged-mov")
     item = plugin._pdet_check_entry(entry, tmp_path)
     assert item.action == "download"
     assert item.reason == "not-present"

@@ -1,0 +1,289 @@
+# Contrato de colunas do dataset pdet/caged-ajustes.
+
+[dataset]
+id = "caged-ajustes"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "admitidos_desligados"
+nome_na_fonte = ["Admitidos/Desligados"]
+tipo = "string"
+descricao = "Código indicador de admissão (01) ou desligamento (02)."
+
+[[coluna]]
+nome = "competencia_movimentacao"
+nome_na_fonte = ["Competência Movimentação"]
+tipo = "date"
+formato = "aaaamm"
+descricao = "Primeiro dia do mês da competência da movimentação ajustada (origem AAAAMM)."
+
+[[coluna]]
+nome = "codigo_municipio_ibge_6"
+nome_na_fonte = ["Município"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código do município segundo o IBGE sem o dígito verificador (6 dígitos)."
+
+[[coluna]]
+nome = "ano_movimentacao"
+nome_na_fonte = ["Ano Movimentação"]
+tipo = "int32"
+sentinelas = ["{ñ c", "{ñ class}"]
+descricao = "Ano da movimentação ajustada ({ñ c} convertido para nulo)."
+
+[[coluna]]
+nome = "codigo_cbo_94"
+nome_na_fonte = ["CBO 94 Ocupação"]
+tipo = "string"
+descricao = "Código da ocupação segundo a CBO 1994."
+
+[[coluna]]
+nome = "codigo_cbo_2002"
+nome_na_fonte = ["CBO 2002 Ocupação"]
+tipo = "string"
+descricao = "Código da ocupação segundo a CBO 2002 (6 dígitos)."
+
+[[coluna]]
+nome = "codigo_cnae_1_classe"
+nome_na_fonte = ["CNAE 1.0 Classe"]
+tipo = "string"
+descricao = "Código da classe de atividade econômica na CNAE 1.0 (5 dígitos)."
+
+[[coluna]]
+nome = "codigo_faixa_empregos_inicio_janeiro"
+nome_na_fonte = ["Faixa Empr Início Jan"]
+tipo = "string"
+descricao = "Código da faixa de tamanho do estabelecimento em janeiro."
+
+[[coluna]]
+nome = "codigo_grau_instrucao"
+nome_na_fonte = ["Grau Instrução"]
+tipo = "string"
+descricao = "Código do grau de instrução do trabalhador."
+
+[[coluna]]
+nome = "quantidade_horas_contratuais"
+nome_na_fonte = ["Qtd Hora Contrat"]
+tipo = "int32"
+unidade = "horas/semana"
+descricao = "Quantidade de horas contratuais semanais."
+
+[[coluna]]
+nome = "codigo_subsetor_ibge"
+nome_na_fonte = ["IBGE Subsetor"]
+tipo = "string"
+descricao = "Código do subsetor econômico segundo o IBGE."
+
+[[coluna]]
+nome = "idade"
+nome_na_fonte = ["Idade"]
+tipo = "int32"
+unidade = "anos"
+descricao = "Idade do trabalhador em anos."
+
+[[coluna]]
+nome = "indicador_aprendiz"
+nome_na_fonte = ["Ind Aprendiz"]
+tipo = "string"
+descricao = "Código indicador de vínculo de aprendiz (0 não, 1 sim, 9 não identificado)."
+
+[[coluna]]
+nome = "valor_salario_mensal"
+nome_na_fonte = ["Salário Mensal"]
+tipo = "decimal(18,2)"
+separador_decimal = ","
+unidade = "R$"
+descricao = "Salário mensal declarado em reais."
+
+[[coluna]]
+nome = "saldo_movimentacao"
+nome_na_fonte = ["Saldo Mov"]
+tipo = "int32"
+unidade = "movimentações"
+descricao = "Saldo da movimentação (+1 admissão, -1 desligamento)."
+
+[[coluna]]
+nome = "sexo"
+nome_na_fonte = ["Sexo"]
+tipo = "string"
+obrigatoria = true
+descricao = "Código do sexo do trabalhador (1 masculino, 2 feminino, -1 ignorado)."
+
+[[coluna]]
+nome = "tempo_emprego"
+nome_na_fonte = ["Tempo Emprego"]
+tipo = "float64"
+separador_decimal = ","
+unidade = "meses"
+sentinelas = ["******"]
+descricao = "Tempo de emprego do trabalhador em meses."
+
+[[coluna]]
+nome = "codigo_tipo_estabelecimento"
+nome_na_fonte = ["Tipo Estab"]
+tipo = "string"
+descricao = "Código do tipo de estabelecimento (1 CNPJ, 3 CEI, 9 não identificado, -1 ignorado)."
+
+[[coluna]]
+nome = "codigo_tipo_movimentacao"
+nome_na_fonte = ["Tipo Mov Desagregado"]
+tipo = "string"
+descricao = "Código do tipo de movimentação desagregado."
+
+[[coluna]]
+nome = "codigo_uf"
+nome_na_fonte = ["UF"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código IBGE da unidade da federação do estabelecimento (2 dígitos)."
+
+[[coluna]]
+nome = "competencia_declarada"
+nome_na_fonte = ["Competência Declarada"]
+tipo = "date"
+formato = "aaaamm"
+descricao = "Primeiro dia do mês da competência da declaração fora do prazo (origem AAAAMM)."
+
+[[coluna]]
+nome = "codigo_bairro_sp"
+nome_na_fonte = ["Bairros SP"]
+tipo = "string"
+descricao = "Código do bairro no município de São Paulo ({ñ class} quando fora do recorte)."
+
+[[coluna]]
+nome = "codigo_bairro_fortaleza"
+nome_na_fonte = ["Bairros Fortaleza"]
+tipo = "string"
+descricao = "Código do bairro no município de Fortaleza ({ñ class} quando fora do recorte)."
+
+[[coluna]]
+nome = "codigo_bairro_rj"
+nome_na_fonte = ["Bairros RJ"]
+tipo = "string"
+descricao = "Código do bairro no município do Rio de Janeiro ({ñ class} quando fora do recorte)."
+
+[[coluna]]
+nome = "codigo_distrito_sp"
+nome_na_fonte = ["Distritos SP"]
+tipo = "string"
+descricao = "Código do distrito no município de São Paulo ({ñ class} quando fora do recorte)."
+
+[[coluna]]
+nome = "codigo_regiao_adm_df"
+nome_na_fonte = ["Regiões Adm DF"]
+tipo = "string"
+descricao = "Código da região administrativa do Distrito Federal ({ñ class} quando fora do recorte)."
+
+[[coluna]]
+nome = "codigo_mesorregiao"
+nome_na_fonte = ["Mesorregião"]
+tipo = "string"
+descricao = "Código da mesorregião geográfica segundo o IBGE."
+
+[[coluna]]
+nome = "codigo_microrregiao"
+nome_na_fonte = ["Microrregião"]
+tipo = "string"
+descricao = "Código da microrregião geográfica segundo o IBGE."
+
+[[coluna]]
+nome = "codigo_regiao_adm_rj"
+nome_na_fonte = ["Região Adm RJ"]
+tipo = "string"
+descricao = "Código da região administrativa do estado do Rio de Janeiro."
+
+[[coluna]]
+nome = "codigo_regiao_adm_sp"
+nome_na_fonte = ["Região Adm SP"]
+tipo = "string"
+descricao = "Código da região administrativa do estado de São Paulo."
+
+[[coluna]]
+nome = "codigo_regiao_corede"
+nome_na_fonte = ["Região Corede"]
+tipo = "string"
+descricao = "Código da região COREDE no Rio Grande do Sul."
+
+[[coluna]]
+nome = "codigo_regiao_corede_04"
+nome_na_fonte = ["Região Corede 04"]
+tipo = "string"
+descricao = "Código da região COREDE 2004 no Rio Grande do Sul."
+
+[[coluna]]
+nome = "codigo_regiao_gov_sp"
+nome_na_fonte = ["Região Gov SP"]
+tipo = "string"
+descricao = "Código da região de governo do estado de São Paulo."
+
+[[coluna]]
+nome = "codigo_regiao_senac_pr"
+nome_na_fonte = ["Região Senac PR"]
+tipo = "string"
+descricao = "Código da região Senac no Paraná."
+
+[[coluna]]
+nome = "codigo_regiao_senai_pr"
+nome_na_fonte = ["Região Senai PR"]
+tipo = "string"
+descricao = "Código da região Senai no Paraná."
+
+[[coluna]]
+nome = "codigo_regiao_senai_sp"
+nome_na_fonte = ["Região Senai SP"]
+tipo = "string"
+descricao = "Código da região Senai em São Paulo."
+
+[[coluna]]
+nome = "codigo_sub_regiao_senai_pr"
+nome_na_fonte = ["Sub-Região Senai PR"]
+tipo = "string"
+descricao = "Código da sub-região Senai no Paraná."
+
+[[coluna]]
+nome = "codigo_regiao_metro_mte"
+nome_na_fonte = ["Região Metro MTE"]
+tipo = "string"
+descricao = "Código da região metropolitana segundo classificação do MTE."
+
+[[coluna]]
+nome = "codigo_cnae_2_subclasse"
+nome_na_fonte = ["CNAE 2.0 Subclas"]
+tipo = "string"
+descricao = "Código da subclasse de atividade econômica na CNAE 2.0 (7 dígitos)."
+
+[[coluna]]
+nome = "codigo_raca_cor"
+nome_na_fonte = ["Raça Cor"]
+tipo = "string"
+descricao = "Código de raça ou cor do trabalhador."
+
+[[coluna]]
+nome = "indicador_pessoa_deficiencia"
+nome_na_fonte = ["Ind Portador Defic"]
+tipo = "string"
+descricao = "Código indicador de pessoa com deficiência (0 não, 1 sim, 9 não identificado)."
+
+[[coluna]]
+nome = "codigo_tipo_deficiencia"
+nome_na_fonte = ["Tipo Defic"]
+tipo = "string"
+descricao = "Código do tipo de deficiência do trabalhador."
+
+[[coluna]]
+nome = "indicador_trabalho_parcial"
+nome_na_fonte = ["Ind Trab Parcial"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de contrato de trabalho parcial (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "indicador_trabalho_intermitente"
+nome_na_fonte = ["Ind Trab Intermitente"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de contrato de trabalho intermitente (1 verdadeiro, 0 falso)."

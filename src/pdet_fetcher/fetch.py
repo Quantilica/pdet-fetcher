@@ -47,7 +47,7 @@ LISTING_FAILURES: tuple[type[BaseException], ...] = (
 # Datasets de cada grupo do plugin, na ordem em que são listados.
 GROUP_DATASETS: dict[str, tuple[str, ...]] = {
     "caged": ("caged", "caged-ajustes"),
-    "caged-2020": ("caged-2020-exc", "caged-2020-for", "caged-2020-mov"),
+    "novo-caged": ("novo-caged-exc", "novo-caged-for", "novo-caged-mov"),
     "rais": ("rais-estabelecimentos", "rais-vinculos"),
 }
 
@@ -475,7 +475,7 @@ def list_caged_2020() -> Generator[dict, None, None]:
     Yields:
         dict: File metadata for Novo CAGED files.
     """
-    for dataset in ("caged-2020-exc", "caged-2020-for", "caged-2020-mov"):
+    for dataset in ("novo-caged-exc", "novo-caged-for", "novo-caged-mov"):
         yield from _list_dataset_files(dataset)
 
 

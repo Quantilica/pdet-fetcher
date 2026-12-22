@@ -144,9 +144,9 @@ def test_dataset_sem_nenhum_arquivo_reconhecido_e_erro(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _com_listagem(monkeypatch, _listagem(for_="CAGED_FOR_2025_01.7z"))
-    with pytest.raises(fetch.ListingError, match="caged-2020-for"):
-        fetch.list_dataset("caged-2020-for")
-    assert len(fetch.list_dataset("caged-2020-mov")) == 1  # os outros seguem
+    with pytest.raises(fetch.ListingError, match="novo-caged-for"):
+        fetch.list_dataset("novo-caged-for")
+    assert len(fetch.list_dataset("novo-caged-mov")) == 1  # os outros seguem
 
 
 def test_diretorios_de_data_que_mudaram_de_nome_e_erro(
@@ -156,7 +156,7 @@ def test_diretorios_de_data_que_mudaram_de_nome_e_erro(
     listing[_ROOT] = [_entry("ano-2025", None), _entry("leia-me.pdf", 100)]
     _com_listagem(monkeypatch, listing)
     with pytest.raises(fetch.ListingError, match="nenhum diretório de data"):
-        fetch.list_dataset("caged-2020-mov")
+        fetch.list_dataset("novo-caged-mov")
 
 
 def test_nome_novo_avisa_contagem_e_exemplos_sem_barulho_dos_conhecidos(
@@ -170,7 +170,7 @@ def test_nome_novo_avisa_contagem_e_exemplos_sem_barulho_dos_conhecidos(
     ]
     _com_listagem(monkeypatch, listing)
     # os três datasets leem o mesmo diretório; EXC/FOR/MOV de um não são "novos"
-    for ds in ("caged-2020-exc", "caged-2020-for", "caged-2020-mov"):
+    for ds in ("novo-caged-exc", "novo-caged-for", "novo-caged-mov"):
         fetch.list_dataset(ds)
     with caplog.at_level(logging.WARNING):
         assert fetch.warn_unrecognized_names() == 2
@@ -191,7 +191,7 @@ def test_comunicado_html_real_nao_e_nome_novo(
         _entry("pagina.HTML", 8, f"{_ROOT}/2025/202501"),
     ]
     _com_listagem(monkeypatch, listing)
-    for ds in ("caged-2020-exc", "caged-2020-for", "caged-2020-mov"):
+    for ds in ("novo-caged-exc", "novo-caged-for", "novo-caged-mov"):
         fetch.list_dataset(ds)
     with caplog.at_level(logging.WARNING):
         assert fetch.warn_unrecognized_names() == 0
@@ -202,7 +202,7 @@ def test_listagem_normal_nao_avisa(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     _com_listagem(monkeypatch, _listagem())
-    for ds in ("caged-2020-exc", "caged-2020-for", "caged-2020-mov"):
+    for ds in ("novo-caged-exc", "novo-caged-for", "novo-caged-mov"):
         fetch.list_dataset(ds)
     with caplog.at_level(logging.WARNING):
         assert fetch.warn_unrecognized_names() == 0
@@ -216,16 +216,16 @@ def test_falha_de_um_dataset_nao_derruba_os_outros(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _com_listagem(monkeypatch, _listagem(for_="CAGED_FOR_2025_01.7z"))
-    entries, falhas = plugin.list_group("caged-2020")
+    entries, falhas = plugin.list_group("novo-caged")
     assert {e["dataset"] for e in entries if not e.get("is_doc")} == {
-        "caged-2020-exc",
-        "caged-2020-mov",
+        "novo-caged-exc",
+        "novo-caged-mov",
     }
-    assert [f.item for f in falhas] == ["caged-2020-for"]
+    assert [f.item for f in falhas] == ["novo-caged-for"]
     assert falhas[0].error_class == "ListingError"
     # chamada direta: a falha não passa em silêncio
-    with pytest.raises(fetch.ListingError, match="caged-2020-for"):
-        plugin.pdet_list_datasets("caged-2020")
+    with pytest.raises(fetch.ListingError, match="novo-caged-for"):
+        plugin.pdet_list_datasets("novo-caged")
 
 
 def test_recusa_do_servidor_e_falha_de_descoberta(
@@ -241,13 +241,13 @@ def test_recusa_do_servidor_e_falha_de_descoberta(
         return listing[directory]
 
     monkeypatch.setattr(fetch, "list_files", lista)
-    entries, falhas = plugin.list_group("caged-2020")
+    entries, falhas = plugin.list_group("novo-caged")
     assert entries == []
     assert {f.item for f in falhas} == {
-        "caged-2020-exc",
-        "caged-2020-for",
-        "caged-2020-mov",
-        "caged-2020-docs",
+        "novo-caged-exc",
+        "novo-caged-for",
+        "novo-caged-mov",
+        "novo-caged-docs",
     }
     assert all(f.error_class == "error_perm" for f in falhas)
 
@@ -277,7 +277,7 @@ def test_sync_sem_falha_sai_0(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, download_simulado: list[str]
 ) -> None:
     _com_listagem(monkeypatch, _listagem())
-    res, resumo = _sync(tmp_path, "caged-2020")
+    res, resumo = _sync(tmp_path, "novo-caged")
     assert res.exit_code == 0, res.output
     assert resumo is not None and resumo["errors"] == []
     assert len(download_simulado) == 4  # 3 dados + leia-me.pdf
@@ -287,12 +287,12 @@ def test_sync_com_dataset_sem_arquivo_sai_3_com_o_erro(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, download_simulado: list[str]
 ) -> None:
     _com_listagem(monkeypatch, _listagem(for_="CAGED_FOR_2025_01.7z"))
-    res, resumo = _sync(tmp_path, "caged-2020")
+    res, resumo = _sync(tmp_path, "novo-caged")
     assert res.exit_code == 3, res.output
     assert download_simulado  # exc, mov e a documentação baixaram
     assert resumo is not None
     (erro,) = resumo["errors"]
-    assert erro["id"] == "descoberta:caged-2020-for"
+    assert erro["id"] == "descoberta:novo-caged-for"
     assert erro["message"].startswith("ListingError: ")
 
 
@@ -302,13 +302,13 @@ def test_sync_com_todos_os_datasets_falhando_sai_1(
     listing = _listagem()
     listing[_ROOT] = [_entry("ano-2025", None)]
     _com_listagem(monkeypatch, listing)
-    res, resumo = _sync(tmp_path, "caged-2020")
+    res, resumo = _sync(tmp_path, "novo-caged")
     assert res.exit_code == 1, res.output
     assert resumo is not None
     assert {e["id"] for e in resumo["errors"]} >= {
-        "descoberta:caged-2020-exc",
-        "descoberta:caged-2020-for",
-        "descoberta:caged-2020-mov",
+        "descoberta:novo-caged-exc",
+        "descoberta:novo-caged-for",
+        "descoberta:novo-caged-mov",
     }
 
 
@@ -328,16 +328,16 @@ def test_check_com_falha_sai_0_e_grava_o_item_no_plano(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _com_listagem(monkeypatch, _listagem(for_="CAGED_FOR_2025_01.7z"))
-    res, plano = _check(tmp_path, "caged-2020")
+    res, plano = _check(tmp_path, "novo-caged")
     assert res.exit_code == 0, res.output
     itens = json.loads(plano.read_text())["items"]
     por_id = {i["id"]: i for i in itens}
-    erro = por_id["listing-error:caged-2020:caged-2020-for"]
+    erro = por_id["listing-error:novo-caged:novo-caged-for"]
     assert erro["action"] == "skip-unavailable"
     assert erro["reason"] == "listing-error"
-    assert erro["dataset"] == "caged-2020-for"
+    assert erro["dataset"] == "novo-caged-for"
     assert erro["entry"]["error_class"] == "ListingError"
-    assert "caged-2020-for" in erro["entry"]["error"]
+    assert "novo-caged-for" in erro["entry"]["error"]
     assert any(i["action"] == "download" for i in itens)  # plano dos demais
     assert plugin.fetcher._falhas_descoberta == {}
 
@@ -347,7 +347,7 @@ def test_plano_e_sync_from_plan_saem_3_com_o_erro(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, download_simulado: list[str]
 ) -> None:
     _com_listagem(monkeypatch, _listagem(for_="CAGED_FOR_2025_01.7z"))
-    res, plano = _check(tmp_path, "caged-2020")
+    res, plano = _check(tmp_path, "novo-caged")
     assert res.exit_code == 0
     resumo = tmp_path / "resumo.json"
     res = runner.invoke(
@@ -365,7 +365,7 @@ def test_plano_e_sync_from_plan_saem_3_com_o_erro(
     assert res.exit_code == 3, res.output
     assert download_simulado
     (erro,) = json.loads(resumo.read_text())["errors"]
-    assert erro["id"] == "listing-error:caged-2020:caged-2020-for"
+    assert erro["id"] == "listing-error:novo-caged:novo-caged-for"
     assert erro["message"].startswith("ListingError: ")
 
 
@@ -374,9 +374,9 @@ def test_tolerancia_so_vale_dentro_do_check(
 ) -> None:
     _com_listagem(monkeypatch, _listagem(for_="CAGED_FOR_2025_01.7z"))
     assert plugin._TOLERANT_LISTING is False
-    _check(tmp_path, "caged-2020")
+    _check(tmp_path, "novo-caged")
     assert plugin._TOLERANT_LISTING is False  # restaurada
-    entradas = plugin.fetcher.listar_grupo("caged-2020")
+    entradas = plugin.fetcher.listar_grupo("novo-caged")
     assert all(e.get("type") != "listing-error" for e in entradas)
 
 

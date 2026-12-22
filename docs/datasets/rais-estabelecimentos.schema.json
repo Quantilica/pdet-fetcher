@@ -1,271 +1,169 @@
 {
   "fonte": "pdet",
   "dataset": "rais-estabelecimentos",
-  "gerado_em": "2026-11-10T14:22:45+00:00",
+  "gerado_em": "2026-12-22T14:31:53+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "bairr_sp",
+      "nome": "codigo_bairro_sp",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "estoque",
+      "nome": "codigo_bairro_fortaleza",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "municipio",
+      "nome": "codigo_bairro_rj",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tamestab",
+      "nome": "codigo_cnae_2_classe",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tipo_ident",
+      "nome": "codigo_cnae_95_classe",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "uf",
+      "nome": "codigo_distrito_sp",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "subs_ibge",
+      "nome": "quantidade_vinculos_clt",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "quantidade_vinculos_ativos",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "quantidade_vinculos_estatutarios",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "indicador_atividade_ano",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "subativ_ibge",
+      "nome": "indicador_cei_vinculado",
+      "tipos": [
+        "bool"
+      ]
+    },
+    {
+      "nome": "indicador_participante_pat",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "distrito_sp",
+      "nome": "indicador_rais_negativa",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "clas_cnae_95",
+      "nome": "indicador_participante_simples",
+      "tipos": [
+        "bool"
+      ]
+    },
+    {
+      "nome": "codigo_municipio_ibge_6",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "nat_estb",
+      "nome": "codigo_natureza_juridica",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tipo_estb",
+      "nome": "codigo_natureza_estabelecimento",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "ind_rais_neg",
+      "nome": "codigo_regiao_adm_df",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "nat_jurid",
+      "nome": "codigo_cnae_2_subclasse",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tipo_estbl",
+      "nome": "codigo_tamanho_estabelecimento",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "bairro_fort",
+      "nome": "codigo_tipo_estabelecimento",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "bairro_rj",
+      "nome": "nome_tipo_estabelecimento",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "reg_adm_df",
+      "nome": "codigo_tipo_identificacao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "ind_cei_vinc",
+      "nome": "codigo_ou_sigla_uf",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "ind_pat",
+      "nome": "codigo_subsetor_ibge",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "ind_simples",
+      "nome": "codigo_subatividade_ibge",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "est_clt_out",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "estoque_esta",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "bairros_sp",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "bairros_fortaleza",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "bairros_rj",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "cnae_95_classe",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "distritos_sp",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "qtd_vinculos_clt",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "qtd_vinculos_ativos",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "qtd_vinculos_estatutarios",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "ind_cei_vinculado",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "ind_estab_participa_pat",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "ind_rais_negativa",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "natureza_juridica",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "regioes_adm_df",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "tamanho_estabelecimento",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "tipo_estab",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "tipo_estab_1",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "ind_atividade_ano",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "cnae_2_0_classe",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "cnae_2_0_subclasse",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "ibge_subsetor",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "cep_estab",
+      "nome": "codigo_cep_estabelecimento",
       "tipos": [
         "string"
       ]

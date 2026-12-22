@@ -1,7 +1,7 @@
 {
   "fonte": "pdet",
   "dataset": "caged",
-  "gerado_em": "2026-11-10T14:24:52+00:00",
+  "gerado_em": "2026-12-22T14:31:53+00:00",
   "particoes": [
     "ano",
     "mes"
@@ -16,11 +16,11 @@
     {
       "nome": "competencia_declarada",
       "tipos": [
-        "string"
+        "date32[day]"
       ]
     },
     {
-      "nome": "municipio",
+      "nome": "codigo_municipio_ibge_6",
       "tipos": [
         "string"
       ]
@@ -28,53 +28,53 @@
     {
       "nome": "ano_declarado",
       "tipos": [
-        "string"
+        "int32"
       ]
     },
     {
-      "nome": "cbo_2002_ocupacao",
+      "nome": "codigo_cbo_2002",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "cnae_1_0_classe",
+      "nome": "codigo_cnae_1_classe",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "cnae_2_0_classe",
+      "nome": "codigo_cnae_2_classe",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "cnae_2_0_subclas",
+      "nome": "codigo_cnae_2_subclasse",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "faixa_empr_inicio_jan",
+      "nome": "codigo_faixa_empregos_inicio_janeiro",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "grau_instrucao",
+      "nome": "codigo_grau_instrucao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "qtd_hora_contrat",
+      "nome": "quantidade_horas_contratuais",
       "tipos": [
-        "string"
+        "int32"
       ]
     },
     {
-      "nome": "ibge_subsetor",
+      "nome": "codigo_subsetor_ibge",
       "tipos": [
         "string"
       ]
@@ -82,37 +82,37 @@
     {
       "nome": "idade",
       "tipos": [
-        "string"
+        "int32"
       ]
     },
     {
-      "nome": "ind_aprendiz",
+      "nome": "indicador_aprendiz",
+      "tipos": [
+        "bool"
+      ]
+    },
+    {
+      "nome": "indicador_pessoa_deficiencia",
+      "tipos": [
+        "bool"
+      ]
+    },
+    {
+      "nome": "codigo_raca_cor",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "ind_portador_defic",
+      "nome": "valor_salario_mensal",
       "tipos": [
-        "string"
+        "decimal128(18, 2)"
       ]
     },
     {
-      "nome": "raca_cor",
+      "nome": "saldo_movimentacao",
       "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "salario_mensal",
-      "tipos": [
-        "string"
-      ]
-    },
-    {
-      "nome": "saldo_mov",
-      "tipos": [
-        "string"
+        "int32"
       ]
     },
     {
@@ -124,139 +124,139 @@
     {
       "nome": "tempo_emprego",
       "tipos": [
-        "string"
+        "float64"
       ]
     },
     {
-      "nome": "tipo_estab",
+      "nome": "codigo_tipo_estabelecimento",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tipo_defic",
+      "nome": "codigo_tipo_deficiencia",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "tipo_mov_desagregado",
+      "nome": "codigo_tipo_movimentacao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "uf",
+      "nome": "codigo_uf",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "bairros_sp",
+      "nome": "codigo_bairro_sp",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "bairros_fortaleza",
+      "nome": "codigo_bairro_fortaleza",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "bairros_rj",
+      "nome": "codigo_bairro_rj",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "distritos_sp",
+      "nome": "codigo_distrito_sp",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regioes_adm_df",
+      "nome": "codigo_regiao_adm_df",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "mesorregiao",
+      "nome": "codigo_mesorregiao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "microrregiao",
+      "nome": "codigo_microrregiao",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regiao_adm_rj",
+      "nome": "codigo_regiao_adm_rj",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regiao_adm_sp",
+      "nome": "codigo_regiao_adm_sp",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regiao_corede",
+      "nome": "codigo_regiao_corede",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regiao_corede_04",
+      "nome": "codigo_regiao_corede_04",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regiao_gov_sp",
+      "nome": "codigo_regiao_gov_sp",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regiao_senac_pr",
+      "nome": "codigo_regiao_senac_pr",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regiao_senai_pr",
+      "nome": "codigo_regiao_senai_pr",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "regiao_senai_sp",
+      "nome": "codigo_regiao_senai_sp",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "sub_regiao_senai_pr",
+      "nome": "codigo_sub_regiao_senai_pr",
       "tipos": [
         "string"
       ]
     },
     {
-      "nome": "ind_trab_parcial",
+      "nome": "indicador_trabalho_parcial",
       "tipos": [
-        "string"
+        "bool"
       ]
     },
     {
-      "nome": "ind_trab_intermitente",
+      "nome": "indicador_trabalho_intermitente",
       "tipos": [
-        "string"
+        "bool"
       ]
     }
   ],

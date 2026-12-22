@@ -14,8 +14,8 @@ ENTRY = {
     "size": 1234,
     "name": "caged_mov_202401.csv",
     "extension": "csv",
-    "dataset": "caged-2020",
-    "group": "caged-2020",
+    "dataset": "novo-caged-mov",
+    "group": "novo-caged",
     "year": "2024",
     "month": "01",
 }
@@ -34,7 +34,7 @@ def _local_path(tmp_path: Path) -> Path:
 
 def test_check_entry_remote_metadata_from_list(tmp_path: Path):
     item = plugin._pdet_check_entry(dict(ENTRY), tmp_path)
-    assert item.dataset == "caged-2020"
+    assert item.dataset == "novo-caged"
     assert item.id == "caged_mov_202401.csv"
     assert item.url == ENTRY["url"]
     assert item.remote_size == 1234

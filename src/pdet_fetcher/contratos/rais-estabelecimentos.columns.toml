@@ -1,0 +1,179 @@
+# Contrato de colunas do dataset pdet/rais-estabelecimentos.
+
+[dataset]
+id = "rais-estabelecimentos"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "codigo_bairro_sp"
+nome_na_fonte = ["Bairros SP", "Bairros SP - Código", "BAIRR SP"]
+tipo = "string"
+descricao = "Código do bairro no município de São Paulo."
+
+[[coluna]]
+nome = "codigo_bairro_fortaleza"
+nome_na_fonte = ["Bairros Fortaleza", "Bairros Fortaleza - Código", "BAIRRO FORT"]
+tipo = "string"
+descricao = "Código do bairro no município de Fortaleza."
+
+[[coluna]]
+nome = "codigo_bairro_rj"
+nome_na_fonte = ["Bairros RJ", "Bairros RJ - Código", "BAIRRO RJ"]
+tipo = "string"
+descricao = "Código do bairro no município do Rio de Janeiro."
+
+[[coluna]]
+nome = "codigo_cnae_2_classe"
+nome_na_fonte = ["CNAE 2.0 Classe", "CNAE 2.0 Classe - Código"]
+tipo = "string"
+descricao = "Código da classe de atividade econômica na CNAE 2.0 (5 dígitos)."
+
+[[coluna]]
+nome = "codigo_cnae_95_classe"
+nome_na_fonte = ["CNAE 95 Classe", "CNAE 95 Classe - Código", "CLAS CNAE 95"]
+tipo = "string"
+descricao = "Código da classe de atividade econômica na CNAE 95 (5 dígitos)."
+
+[[coluna]]
+nome = "codigo_distrito_sp"
+nome_na_fonte = ["Distritos SP", "Distritos SP - Código", "DISTRITO SP"]
+tipo = "string"
+descricao = "Código do distrito no município de São Paulo."
+
+[[coluna]]
+nome = "quantidade_vinculos_clt"
+nome_na_fonte = ["Qtd Vínculos CLT", "EST CLT OUT"]
+tipo = "int32"
+unidade = "vínculos"
+descricao = "Estoque de vínculos CLT e outros regimes ativos em 31/12."
+
+[[coluna]]
+nome = "quantidade_vinculos_ativos"
+nome_na_fonte = ["Qtd Vínculos Ativos", "ESTOQUE"]
+tipo = "int32"
+unidade = "vínculos"
+descricao = "Estoque de vínculos ativos em 31/12."
+
+[[coluna]]
+nome = "quantidade_vinculos_estatutarios"
+nome_na_fonte = ["Qtd Vínculos Estatutários", "ESTOQUE ESTA"]
+tipo = "int32"
+unidade = "vínculos"
+descricao = "Estoque de vínculos estatutários ativos em 31/12."
+
+[[coluna]]
+nome = "indicador_atividade_ano"
+nome_na_fonte = ["Ind Atividade Ano", "Ind Atividade Ano - Código"]
+tipo = "string"
+descricao = "Código indicador de atividade no ano (0 não, 1 sim, 9 não identificado)."
+
+[[coluna]]
+nome = "indicador_cei_vinculado"
+nome_na_fonte = ["Ind CEI Vinculado", "Ind CEI Vinculado - Código", "IND CEI VINC"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de CEI vinculado ao estabelecimento (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "indicador_participante_pat"
+nome_na_fonte = ["Ind Estab Participa PAT", "Ind Estab Participante PAT - Código", "Ind Estab Participante PAT", "IND PAT"]
+tipo = "string"
+descricao = "Código indicador de participação no PAT (0 não, 1 sim, 9 não identificado)."
+
+[[coluna]]
+nome = "indicador_rais_negativa"
+nome_na_fonte = ["Ind Rais Negativa", "Ind RAIS Negativa - Código", "IND RAIS NEG"]
+tipo = "string"
+limpeza = "aparar"
+descricao = "Código indicador de RAIS negativa (0 não, 1 sim, 2 código da fonte)."
+
+[[coluna]]
+nome = "indicador_participante_simples"
+nome_na_fonte = ["Ind Simples", "Ind Estab Participante SIMPLES - Código", "Ind Estab Participante SIMPLES", "IND SIMPLES"]
+tipo = "bool"
+verdadeiro = ["1"]
+falso = ["0"]
+descricao = "Indicador de estabelecimento optante pelo Simples Nacional (1 verdadeiro, 0 falso)."
+
+[[coluna]]
+nome = "codigo_municipio_ibge_6"
+nome_na_fonte = ["Município", "Município - Código", "MUNICIPIO"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código do município segundo o IBGE sem o dígito verificador (6 dígitos)."
+
+[[coluna]]
+nome = "codigo_natureza_juridica"
+nome_na_fonte = ["Natureza Jurídica", "Natureza Jurídica - Código", "NAT JURID"]
+tipo = "string"
+descricao = "Código da natureza jurídica do estabelecimento (4 dígitos)."
+
+[[coluna]]
+nome = "codigo_natureza_estabelecimento"
+nome_na_fonte = ["NAT ESTB"]
+tipo = "string"
+descricao = "Código da natureza do estabelecimento (layout de 1994)."
+
+[[coluna]]
+nome = "codigo_regiao_adm_df"
+nome_na_fonte = ["Regiões Adm DF", "Região Adm DF - Código", "Região Adm DF", "REG ADM DF"]
+tipo = "string"
+descricao = "Código da região administrativa do Distrito Federal."
+
+[[coluna]]
+nome = "codigo_cnae_2_subclasse"
+nome_na_fonte = ["CNAE 2.0 Subclasse", "CNAE 2.0 Subclasse - Codigo"]
+tipo = "string"
+descricao = "Código da subclasse de atividade econômica na CNAE 2.0 (7 dígitos)."
+
+[[coluna]]
+nome = "codigo_tamanho_estabelecimento"
+nome_na_fonte = ["Tamanho Estabelecimento", "Tamanho Estabelecimento - Código", "TAMESTAB"]
+tipo = "string"
+descricao = "Código da faixa de tamanho do estabelecimento pelo número de vínculos ativos em 31/12."
+
+[[coluna]]
+nome = "codigo_tipo_estabelecimento"
+nome_na_fonte = ["Tipo Estab", "Tipo Estabelecimento - Código", "Tipo Estabelecimento", "TIPO ESTBL", "TIPO ESTB"]
+tipo = "string"
+descricao = "Código do tipo de estabelecimento (1 CNPJ, 3 CEI, 5 CAEPF, 6 CNO, 9 não identificado)."
+
+[[coluna]]
+nome = "nome_tipo_estabelecimento"
+nome_na_fonte = ["Tipo Estab_1"]
+tipo = "string"
+descricao = "Descrição do tipo de estabelecimento (segunda coluna de mesmo título nos layouts 2002 a 2022)."
+
+[[coluna]]
+nome = "codigo_tipo_identificacao"
+nome_na_fonte = ["TIPO IDENT"]
+tipo = "string"
+descricao = "Código do tipo de identificação do estabelecimento (layouts 1985 a 1993)."
+
+[[coluna]]
+nome = "codigo_ou_sigla_uf"
+nome_na_fonte = ["UF", "UF - Código"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Unidade da federação do estabelecimento (sigla até 2001; código IBGE a partir de 2013)."
+
+[[coluna]]
+nome = "codigo_subsetor_ibge"
+nome_na_fonte = ["IBGE Subsetor", "IBGE Subsetor - Código", "SUBS IBGE"]
+tipo = "string"
+descricao = "Código do subsetor econômico segundo o IBGE."
+
+[[coluna]]
+nome = "codigo_subatividade_ibge"
+nome_na_fonte = ["SUBATIV IBGE"]
+tipo = "string"
+descricao = "Código da subatividade econômica segundo o IBGE (layouts 1985 a 1994)."
+
+[[coluna]]
+nome = "codigo_cep_estabelecimento"
+nome_na_fonte = ["CEP Estab"]
+tipo = "string"
+descricao = "CEP declarado pelo estabelecimento (preservado como texto)."

@@ -24,7 +24,7 @@ def _caged_meta(**kwargs):
 
 def _caged_2020_meta(**kwargs):
     return {
-        "dataset": "caged-2020-mov",
+        "dataset": "novo-caged-mov",
         "datetime": MOCK_DATETIME,
         "extension": "parquet",
         **kwargs,
@@ -61,7 +61,7 @@ class TestGetCaged2020Filename:
     def test_basic(self):
         meta = _caged_2020_meta(year=2022, month=1)
         result = get_caged_2020_filename(meta)
-        assert result == "caged-2020-mov_202201@20240315.parquet"
+        assert result == "novo-caged-mov_202201@20240315.parquet"
 
     def test_extension_reflected(self):
         meta = _caged_2020_meta(year=2022, month=1, extension="7z")
@@ -99,7 +99,7 @@ class TestFallbackTimestamp:
 
     def _caged_2020_meta_no_datetime(self, **kwargs):
         return {
-            "dataset": "caged-2020-mov",
+            "dataset": "novo-caged-mov",
             "datetime": None,
             "extension": "parquet",
             **kwargs,
@@ -123,7 +123,7 @@ class TestFallbackTimestamp:
         """When datetime=None, caged-2020 filename gets today's @YYYYMMDD timestamp."""
         meta = self._caged_2020_meta_no_datetime(year=2022, month=1)
         result = get_caged_2020_filename(meta)
-        assert result == f"caged-2020-mov_202201@{TODAY_STAMP}.parquet"
+        assert result == f"novo-caged-mov_202201@{TODAY_STAMP}.parquet"
 
     def test_path_for_entry_fallback_timestamp_rais(self):
         """When datetime=None, rais filename gets today's @YYYYMMDD timestamp."""

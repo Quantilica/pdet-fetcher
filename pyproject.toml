@@ -30,12 +30,14 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    # PENDENTE (release): conferir piso de quantilica-core (SCHEMA_VERSION, renomeacoes)
     "quantilica-core>=0.31.0",
 ]
 
 [project.optional-dependencies]
 analysis = [
     "polars>=1.39",
+    # PENDENTE (release): conferir piso de quantilica-analytics (lake_tipos, write_duckdb contract=)
     "quantilica-analytics>=0.16.0",
 ]
 
@@ -52,6 +54,9 @@ pdet = "pdet_fetcher.plugin:app"
 
 [project.entry-points."quantilica.lake"]
 pdet = "pdet_fetcher.lake:converter"
+
+[project.entry-points."quantilica.renomeacoes"]
+pdet = "pdet_fetcher.renomeacoes:renomear"
 
 [dependency-groups]
 dev = [

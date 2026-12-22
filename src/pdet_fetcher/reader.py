@@ -41,6 +41,9 @@ from .constants import (
 _CAGED_FORMATS: dict[str, tuple[str, dict[str, str | tuple[str, ...]]]] = {
     "caged": ("latin-1", CAGED_HEADER_NAMES),
     "caged-ajustes": ("latin-1", CAGED_AJUSTES_HEADER_NAMES),
+    "novo-caged-exc": ("utf-8", NOVO_CAGED_HEADER_NAMES),
+    "novo-caged-for": ("utf-8", NOVO_CAGED_HEADER_NAMES),
+    "novo-caged-mov": ("utf-8", NOVO_CAGED_HEADER_NAMES),
     "caged-2020-exc": ("utf-8", NOVO_CAGED_HEADER_NAMES),
     "caged-2020-for": ("utf-8", NOVO_CAGED_HEADER_NAMES),
     "caged-2020-mov": ("utf-8", NOVO_CAGED_HEADER_NAMES),

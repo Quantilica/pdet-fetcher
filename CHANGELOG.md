@@ -7,6 +7,12 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-22
+
+### Corrigido
+
+- `docs/README.md`: atualiza os links de `caged-2020-*` para `novo-caged-*`.
+
 ### Adicionado
 
 - Contratos de colunas tipados (`contract_version = 2`) empacotados em `src/pdet_fetcher/contratos/` para todos os 7 datasets (`caged`, `caged-ajustes`, `novo-caged-mov`, `novo-caged-for`, `novo-caged-exc`, `rais-estabelecimentos` e `rais-vinculos`), com nomes padronizados, tipagem explícita e suporte a separador decimal misto (`,` e `.`).

@@ -66,8 +66,8 @@ dev = [
     "pytest-mock>=3.12",
     # Só para os testes: tests/test_check.py e tests/test_caged_2020.py exercitam o
     # plugin Typer, que depende do host (quantilica-cli). Não são dependências do pacote.
-    "quantilica-cli>=0.17.0",
-    "typer>=0.15.0",
+    "quantilica-cli>=0.27.0",
+    "typer>=0.16.0",
     "rich>=13.0.0",
 ]
 

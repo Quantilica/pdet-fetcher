@@ -8,9 +8,7 @@ import polars as pl
 import pytest
 from quantilica.core.exceptions import ParseError
 
-from pdet_fetcher.constants import RAIS_VINCULOS_COLUMNS
 from pdet_fetcher.reader import (
-    _resolve_columns,
     convert_columns_dtypes,
     normalize_header,
     read_rais,
@@ -106,14 +104,6 @@ NEW = [(y, cols) for y, sep, cols in LAYOUTS if sep == ","]
 def test_fixture_covers_every_known_layout():
     assert len(LEGACY) == 16
     assert len(NEW) == 1
-
-
-@pytest.mark.parametrize(("year", "columns"), LEGACY, ids=[str(y) for y, _ in LEGACY])
-def test_legacy_header_matches_positional_names(year, columns):
-    """By name, every legacy layout gets exactly the names it had by position."""
-    assert resolve_rais_vinculos_columns(columns) == list(
-        _resolve_columns(RAIS_VINCULOS_COLUMNS, year)
-    )
 
 
 def test_new_format_header_is_mapped_by_name():

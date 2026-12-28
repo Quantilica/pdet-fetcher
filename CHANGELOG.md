@@ -7,6 +7,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Removido
+
+- Tabelas posicionais de colunas por ano em `pdet_fetcher.constants` (`RAIS_VINCULOS_COLUMNS`, `RAIS_ESTABELECIMENTOS_COLUMNS`, `CAGED_COLUMNS`, `CAGED_AJUSTES_COLUMNS`, `CAGED_2020_EXC_COLUMNS`, `CAGED_2020_FOR_COLUMNS` e `CAGED_2020_MOV_COLUMNS`), sem uso fora dos testes. A leitura nomeia as colunas pelo cabeçalho do arquivo (`*_HEADER_NAMES` em `pdet_fetcher.constants`) e a conversão para o lake segue os contratos de colunas empacotados em `pdet_fetcher/contratos/`.
+
 ## [0.13.1] - 2026-12-22
 
 ### Corrigido

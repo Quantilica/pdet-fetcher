@@ -8,16 +8,7 @@ import polars as pl
 import pytest
 from quantilica.core.exceptions import ParseError
 
-from pdet_fetcher.constants import (
-    CAGED_2020_EXC_COLUMNS,
-    CAGED_2020_FOR_COLUMNS,
-    CAGED_2020_MOV_COLUMNS,
-    CAGED_AJUSTES_COLUMNS,
-    CAGED_COLUMNS,
-    RAIS_ESTABELECIMENTOS_COLUMNS,
-)
 from pdet_fetcher.reader import (
-    _resolve_columns,
     convert_columns_dtypes,
     read_caged,
     read_rais,
@@ -26,22 +17,6 @@ from pdet_fetcher.reader import (
 )
 
 HEADERS_FILE = Path(__file__).parent / "fixtures" / "pdet_headers.tsv"
-
-POSITIONAL = {
-    "caged": CAGED_COLUMNS,
-    "caged-ajustes": CAGED_AJUSTES_COLUMNS,
-    "caged-2020-mov": CAGED_2020_MOV_COLUMNS,
-    "caged-2020-for": CAGED_2020_FOR_COLUMNS,
-    "caged-2020-exc": CAGED_2020_EXC_COLUMNS,
-    "rais-estabelecimentos": RAIS_ESTABELECIMENTOS_COLUMNS,
-}
-
-# Names that change on purpose in Novo CAGED: "seção" is the CNAE 2.0 section
-# (a letter), not the class; "indicador_aprendiz " lost its trailing space.
-NOVO_CAGED_RENAMED = {
-    "cnae_2": "cnae_2_secao",
-    "indicador_aprendiz ": "indicador_aprendiz",
-}
 
 
 def _layouts() -> list[tuple[str, int, int, list[str]]]:
@@ -57,7 +32,6 @@ def _layouts() -> list[tuple[str, int, int, list[str]]]:
 
 
 LAYOUTS = _layouts()
-IDS = [f"{d}-{f}" for d, f, _, _ in LAYOUTS]
 
 
 def _resolve(dataset: str, columns: list[str]) -> list[str]:
@@ -78,20 +52,6 @@ def test_fixture_covers_every_published_layout():
         "caged-2020-exc": 1,
         "rais-estabelecimentos": 15,
     }
-
-
-@pytest.mark.parametrize(("dataset", "first", "last", "columns"), LAYOUTS, ids=IDS)
-def test_header_gets_the_positional_names(dataset, first, last, columns):
-    """By name, every published layout gets the names it had by position, in
-    every period it covers (the RAIS Estabelecimentos layouts alternate: 1990
-    has the 1985 header and 1998 the 1996 one), except the two Novo CAGED
-    renames."""
-    names = _resolve(dataset, columns)
-    for period in (first, last):
-        expected = list(_resolve_columns(POSITIONAL[dataset], period))
-        if dataset.startswith("caged-2020"):
-            expected = [NOVO_CAGED_RENAMED.get(n, n) for n in expected]
-        assert names == expected, period
 
 
 def test_rais_estabelecimentos_uf_is_abbreviation_until_2001_and_code_after():

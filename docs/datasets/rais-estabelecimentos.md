@@ -133,15 +133,15 @@ Os nomes vêm do cabeçalho de cada arquivo, normalizado. Os layouts mudam muito
 
 ## Exemplos
 
-Estoque de vínculos ativos por município em 2015 (a coluna é texto):
+Estoque de vínculos ativos por município em 2015:
 
 ```python
 import duckdb
 
 duckdb.sql("""
-    SELECT municipio, sum(CAST(trim(qtd_vinculos_ativos) AS BIGINT)) AS vinculos
+    SELECT codigo_municipio_ibge_6, sum(quantidade_vinculos_ativos) AS vinculos
     FROM read_parquet('lake/pdet/rais-estabelecimentos/ano=2015/*.parquet')
-    GROUP BY municipio ORDER BY vinculos DESC LIMIT 10
+    GROUP BY codigo_municipio_ibge_6 ORDER BY vinculos DESC LIMIT 10
 """).show()
 ```
 

@@ -167,7 +167,7 @@ import duckdb
 duckdb.sql("""
     SELECT codigo_uf, sum(saldo_movimentacao) AS saldo
     FROM read_parquet('lake/pdet/caged-ajustes/ano=2019/mes=12/*.parquet')
-    GROUP BY uf ORDER BY saldo
+    GROUP BY codigo_uf ORDER BY saldo
 """).show()
 ```
 

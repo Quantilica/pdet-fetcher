@@ -150,18 +150,18 @@ Os nomes vêm do cabeçalho do TXT, normalizado. Rótulos de código: layout ofi
 ## Cuidados de uso
 
 - **Tipos no lake.** O conversor aplica `schema_version = 2` (datas, decimais, inteiros e booleanos tipados); códigos permanecem `string`.
-- **Saldo em formatos diferentes.** `saldo_mov` aparece como `000001` e `-00001` em 2007-01 e como `01` e `-1` em 2019-12 (conferido em 2026-11-10); converta para inteiro antes de somar. O saldo de 2019-12 é -307.311 e o de 2007-01 é +105.468.
+- **Saldo em formatos diferentes.** `saldo_mov` aparece como `000001` e `-00001` em 2007-01 e como `01` e `-1` em 2019-12 (conferido em 2026-11-10); o lake já os converte para inteiro em `saldo_movimentacao`. O saldo de 2019-12 é -307.311 e o de 2007-01 é +105.468.
 - **Valores ignorados.** Os campos usam `-1`, `{ñ` e `0` para ignorado ou não informado; `tipo_defic` de 2007-01 é `{ñ` em todas as linhas. Trate antes de agregar.
 - **Declarações fora do prazo ficam em outro dataset.** O saldo do mês aqui não inclui os ajustes (`caged-ajustes`).
 - **Descontinuidade em 2020.** A série vai até 2019-12; o Novo CAGED começa em 2020-01 com outra metodologia (eSocial e imputação) e não é comparável direto.
-- **Dois níveis de região.** `uf` (código IBGE de 2 dígitos) e `municipio` (6 dígitos) estão em colunas separadas, apesar de o layout oficial intitular o campo `UF` como município.
+- **Dois níveis de região.** `codigo_uf` (código IBGE de 2 dígitos) e `codigo_municipio_ibge_6` (6 dígitos) estão em colunas separadas, apesar de o layout oficial intitular o campo `UF` como município.
 - **Colunas regionais por estado.** `regiao_senai_pr`, `regiao_corede` e similares são recortes de um estado; fora dele a fonte grava o marcador `{ñ` ou `{ñ c` (o “{ñ class}” do layout, truncado), que significa não classificado. Em 2019-12, `regiao_senai_pr` é `{ñ` em 2.116.676 de 2.289.007 linhas.
 - **Cautela com variáveis recentes ou muito desagregadas.** A Nota Técnica MTPS 088/12 avisa que Indicador de Pessoa com Deficiência, Tipo de Deficiência, Subclasse de atividade econômica, Ocupação e Raça/Cor devem ser usadas com cautela: algumas são recentes e, no nível de desagregação fino, podem ter inconsistências; em nível agregado o uso não fica comprometido.
 - **Dado pessoal.** Veja o inventário no cabeçalho.
 
 ## Exemplos
 
-Saldo (admissões menos desligamentos) por UF em dezembro de 2019, com a conversão do saldo para inteiro:
+Saldo (admissões menos desligamentos) por UF em dezembro de 2019 (o lake já traz o saldo como inteiro):
 
 ```python
 import duckdb
@@ -169,7 +169,7 @@ import duckdb
 duckdb.sql("""
     SELECT codigo_uf, sum(saldo_movimentacao) AS saldo
     FROM read_parquet('lake/pdet/caged/ano=2019/mes=12/*.parquet')
-    GROUP BY uf ORDER BY saldo
+    GROUP BY codigo_uf ORDER BY saldo
 """).show()
 ```
 

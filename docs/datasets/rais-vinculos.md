@@ -260,7 +260,7 @@ As demais colunas de 2023 em diante têm os mesmos nomes dos layouts de 2022.
 
 ## Exemplos
 
-Número de vínculos ativos em 31/12 por macrorregião em um ano de layout recente (colunas em texto, com `trim`):
+Número de vínculos ativos em 31/12 por macrorregião em um ano de layout recente (o indicador já é booleano):
 
 ```python
 import duckdb
@@ -268,7 +268,7 @@ import duckdb
 duckdb.sql("""
     SELECT regiao, count(*) AS vinculos_ativos
     FROM read_parquet('lake/pdet/rais-vinculos/ano=2018/**/*.parquet', hive_partitioning = true)
-    WHERE trim(vinculo_ativo_31_12) = '1'
+    WHERE indicador_vinculo_ativo_31_12
     GROUP BY regiao ORDER BY regiao
 """).show()
 ```

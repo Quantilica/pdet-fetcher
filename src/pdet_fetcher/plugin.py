@@ -15,6 +15,7 @@ import typer
 from quantilica.cli.sdk import CheckPlanItem, FetcherApp
 from quantilica.cli.ui import get_console, setup_rich_logging
 from quantilica.core.ftp import FtpClient
+from quantilica.core.lazy_convert import lazy_lake_convert
 from quantilica.core.manifests import manifest_sidecar_path
 from quantilica.core.registry import FetcherInfo
 from quantilica.core.sync import FreshnessPolicy
@@ -490,28 +491,11 @@ _DATASETS = {
 }
 
 
-def convert(
-    input_dir: Path,
-    lake_dir: Path,
-    *,
-    dataset: list[str] | None = None,
-    force: bool = False,
-) -> Any:
-    """Convert the raw microdata under ``input_dir`` into the lake at ``lake_dir``.
-
-    The lake module needs the ``analysis`` extra, so it is imported on demand;
-    a missing extra raises an ``ImportError`` with an actionable message,
-    handled by the ``convert`` and ``pipeline`` commands.
-    """
-    try:
-        from pdet_fetcher import lake
-    except ImportError as exc:
-        raise ImportError(
-            "Conversão para o lake requer o extra 'analysis'. "
-            "Instale com: quantilica install pdet --extra analysis"
-        ) from exc
-
-    return lake.converter.convert(input_dir, lake_dir, datasets=dataset, force=force)
+convert = lazy_lake_convert(
+    "pdet_fetcher",
+    install_name="pdet",
+    doc="Convert the raw microdata under ``input_dir`` into the lake at ``lake_dir``.",
+)
 
 
 fetcher.command_convert(convert)

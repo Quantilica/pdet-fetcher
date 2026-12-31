@@ -21,13 +21,12 @@ import re
 import unicodedata
 import zipfile
 from dataclasses import dataclass, field
-from functools import cache
-from importlib import resources
 from pathlib import Path
 
 try:
     import duckdb
-    from quantilica.analytics.lake import LakeError, LakeWriter
+    from quantilica.analytics.lake import ConvertResult, LakeError, LakeWriter
+    from quantilica.analytics.lake_comum import load_packaged_contract
     from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
         SCHEMA_VERSION,
@@ -55,19 +54,11 @@ CONTRACTS_DIR = "contratos"
 CONTRACT_SUFFIX = ".columns.toml"
 
 
-@cache
 def contrato(dataset_id: str) -> DataContract:
     """Contrato de colunas empacotado de ``dataset_id`` (em cache)."""
-    resource = (
-        resources.files(CONTRACTS_PACKAGE)
-        / CONTRACTS_DIR
-        / f"{dataset_id}{CONTRACT_SUFFIX}"
+    return load_packaged_contract(
+        CONTRACTS_PACKAGE, dataset_id, directory=CONTRACTS_DIR, suffix=CONTRACT_SUFFIX
     )
-    if not resource.is_file():
-        raise FileNotFoundError(
-            f"sem contrato de colunas empacotado para {dataset_id!r}"
-        )
-    return DataContract.from_toml(resource.read_text(encoding="utf-8"))
 
 
 # Raw files are archives; the ``.manifest.json`` sidecars next to them are not.
@@ -166,15 +157,6 @@ SPECS: dict[str, DatasetSpec] = {
         ),
     )
 }
-
-
-@dataclass
-class ConvertResult:
-    """Counts of a conversion run; ``errors`` holds one message per failure."""
-
-    converted: int = 0
-    skipped: int = 0
-    errors: list[str] = field(default_factory=list)
 
 
 def _year_dir(path: Path) -> str | None:

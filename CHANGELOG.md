@@ -5,6 +5,12 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+
+### Corrigido
+
+- **Membro com dados corrompidos (deflate ou lzma) dentro de um `.zip` não derruba mais a conversão para o lake.** O `convert` parava com `zlib.error` ou `lzma.LZMAError`; agora o arquivo entra em `errors` e os demais são convertidos.
+
 ## [0.15.0] - 2027-01-01
 
 ### Alterado

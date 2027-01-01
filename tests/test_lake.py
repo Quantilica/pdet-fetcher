@@ -451,6 +451,36 @@ def test_corrupt_archive_is_reported_without_aborting(raw: Path, lake: Path) -> 
     assert "caged_201903" in result.errors[0]
 
 
+@pytest.mark.parametrize("onde", [0.0, 0.5], ids=["comeco", "meio"])
+@pytest.mark.parametrize(
+    "metodo", [zipfile.ZIP_DEFLATED, zipfile.ZIP_LZMA], ids=["deflate", "lzma"]
+)
+def test_corrupted_member_is_reported_without_aborting(
+    raw: Path, lake: Path, metodo: int, onde: float
+) -> None:
+    bad = raw / "caged" / "2019" / "caged_201903@20260603.zip"
+    linhas = "".join(f"{355030 + i};{i * 7919 % 100003};{i}\n" for i in range(20000))
+    with zipfile.ZipFile(bad, "w", compression=metodo) as archive:
+        archive.writestr(
+            "data.csv",
+            ("Município;Sexo;Salário Mensal\n" + linhas).encode("latin-1"),
+        )
+    with zipfile.ZipFile(bad) as archive:
+        info = archive.infolist()[0]
+    # depois do cabeçalho local (e, no lzma, das propriedades do método)
+    inicio = 30 + len(info.filename) + 10
+    posicao = inicio + int((info.compress_size - 100) * onde)
+    dados = bytearray(bad.read_bytes())
+    dados[posicao : posicao + 40] = bytes([0xFF]) * 40
+    bad.write_bytes(bytes(dados))
+
+    result = converter.convert(raw, lake)
+
+    assert result.converted == 7
+    assert len(result.errors) == 1
+    assert "caged_201903" in result.errors[0]
+
+
 def test_dataset_filter(raw: Path, lake: Path) -> None:
     result = converter.convert(raw, lake, datasets=["rais-estabelecimentos"])
 

@@ -17,9 +17,11 @@ Columns are kept as text with normalized names.
 
 from __future__ import annotations
 
+import lzma
 import re
 import unicodedata
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -342,7 +344,14 @@ class LakeConverter:
             for path, key in files:
                 try:
                     written = self._write(writer, spec, path, tipado, file_key_name=key)
-                except (LakeError, OSError, zipfile.BadZipFile, duckdb.Error) as exc:
+                except (
+                    LakeError,
+                    OSError,
+                    zipfile.BadZipFile,
+                    zlib.error,  # corrupted deflate or lzma data in a member
+                    lzma.LZMAError,
+                    duckdb.Error,
+                ) as exc:
                     message = str(exc).strip()
                     text = (
                         " | ".join(

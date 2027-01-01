@@ -95,6 +95,7 @@ class TestDecompress:
             shutil.rmtree(out["tmp_dir"])
 
 
+@pytest.mark.filterwarnings("ignore:convert_rais:DeprecationWarning")
 class TestConvertRais:
     def _preparar(self, tmp_path: Path) -> tuple[Path, Path]:
         data_dir = tmp_path / "raw"
@@ -134,6 +135,7 @@ class TestConvertRais:
         assert _sobras(tmpdir_isolado) == []
 
 
+@pytest.mark.filterwarnings("ignore:convert_caged:DeprecationWarning")
 class TestConvertCaged:
     def _preparar(self, tmp_path: Path) -> tuple[Path, Path]:
         data_dir = tmp_path / "raw"

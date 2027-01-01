@@ -1,5 +1,6 @@
 import csv
 import logging
+import warnings
 from pathlib import Path
 from typing import cast
 
@@ -20,10 +21,22 @@ logger = logging.getLogger(__name__)
 def convert_rais(data_dir: Path, dest_dir: Path) -> None:
     """Converts RAIS raw files to Parquet format.
 
+    .. deprecated::
+        Sai na próxima versão MAJOR. Use
+        :func:`pdet_fetcher.lake.converter.convert` (comando ``pdet-fetcher
+        convert``), que grava o lake particionado, com outro layout.
+
     Args:
         data_dir (Path): The directory containing raw RAIS files.
         dest_dir (Path): The destination directory for Parquet files.
     """
+    warnings.warn(
+        "convert_rais está obsoleto e sai na próxima versão MAJOR; use "
+        "pdet_fetcher.lake.converter.convert (comando pdet-fetcher convert), que grava "
+        "o lake particionado, com outro layout",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     for dataset in ("vinculos", "estabelecimentos"):
         dataset_name = f"rais-{dataset}"
         src_dir = data_dir / dataset_name
@@ -84,10 +97,22 @@ def convert_rais(data_dir: Path, dest_dir: Path) -> None:
 def convert_caged(data_dir: Path, dest_dir: Path) -> None:
     """Converts CAGED raw files to Parquet format.
 
+    .. deprecated::
+        Sai na próxima versão MAJOR. Use
+        :func:`pdet_fetcher.lake.converter.convert` (comando ``pdet-fetcher
+        convert``), que grava o lake particionado, com outro layout.
+
     Args:
         data_dir (Path): The directory containing raw CAGED files.
         dest_dir (Path): The destination directory for Parquet files.
     """
+    warnings.warn(
+        "convert_caged está obsoleto e sai na próxima versão MAJOR; use "
+        "pdet_fetcher.lake.converter.convert (comando pdet-fetcher convert), que grava "
+        "o lake particionado, com outro layout",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     logger.info("Converting CAGED data...")
 
     latest_files: dict[tuple, dict] = {}

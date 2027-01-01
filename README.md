@@ -375,7 +375,7 @@ src/pdet_fetcher/
 ├── plugin.py          # Plugin Typer para quantilica-cli
 ├── fetch.py           # Conexão FTP e listagem
 ├── reader.py          # Leitura e tipagem dos CSVs
-├── wrangling.py       # convert_rais, convert_caged, extract_columns_for_dataset
+├── wrangling.py       # extract_columns_for_dataset
 ├── lake.py            # converter para o lake Parquet (convert / pipeline)
 ├── storage.py         # Convenções de caminhos no destino
 ├── constants.py       # Schemas de colunas, NA values, ragged files
@@ -388,15 +388,7 @@ src/pdet_fetcher/
 FTP (ftp.mtps.gov.br)
     ↓  quantilica pdet sync / FtpClient
 arquivos compactados (.7z, .zip)
-    ↓  convert_* (chama 7z para extrair)
-CSVs (latin-1 ou utf-8, separador detectado)
-    ↓  read_rais / read_caged
-DataFrame Polars com tipos corretos
-    ↓  write_parquet
-Parquet
-
-arquivos compactados (.7z, .zip)
-    ↓  convert (lake.py: DuckDB em streaming, latin-1 ou utf-8)
+    ↓  quantilica pdet convert (lake.py: DuckDB em streaming, latin-1 ou utf-8)
 lake Parquet particionado (ano=/mes=/regiao=)
 ```
 
@@ -412,9 +404,9 @@ Todas estas funções são importáveis diretamente de `pdet_fetcher` (downloads
 | `list_rais()` / `list_rais_docs()` | Lista arquivos RAIS / docs. |
 | `list_caged()` / `list_caged_docs()` | Lista CAGED clássico / docs. |
 | `list_caged_2020()` / `list_caged_2020_docs()` | Lista Novo CAGED / docs. |
-| `convert_rais(data_dir, dest_dir)` | Descompacta e grava RAIS em Parquet. |
-| `convert_caged(data_dir, dest_dir)` | Descompacta e grava CAGED em Parquet. |
 | `extract_columns_for_dataset(...)` | Extrai os nomes de coluna de cada arquivo do dataset. |
+
+`convert_rais` e `convert_caged` estão obsoletas e saem na próxima versão MAJOR; converta pelo lake.
 
 Conversão para o lake Hive em `pdet_fetcher.lake` (`from pdet_fetcher.lake import converter`):
 

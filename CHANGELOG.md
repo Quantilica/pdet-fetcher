@@ -11,6 +11,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 - Código interno sem chamador sai: `reader._resolve_columns`. Nada muda nos comandos, no catálogo nem no que chega ao lake.
 
+### Descontinuado
+
+- **`wrangling.convert_rais` e `wrangling.convert_caged` emitem `DeprecationWarning` quando usados** (importar não avisa) e serão removidos na próxima versão MAJOR. Use `pdet_fetcher.lake.converter.convert` (comando `pdet-fetcher convert`), que grava o lake particionado, com outro layout.
+
 ## [0.15.1] - 2027-01-01
 
 ### Corrigido

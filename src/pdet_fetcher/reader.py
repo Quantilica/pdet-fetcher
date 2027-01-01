@@ -337,15 +337,6 @@ def _sniff_separator(filepath: Path, encoding: str) -> str:
     return max(counts, key=counts.__getitem__)
 
 
-def _resolve_columns(schema_dict: dict[int, tuple], date_key: int) -> tuple:
-    columns_names = list(schema_dict.values())[-1]
-    for key in schema_dict:
-        if date_key < key:
-            break
-        columns_names = schema_dict[key]
-    return columns_names
-
-
 _CODE_SUFFIX = re.compile(r"\s*-\s*c[oó]digo$")
 
 

@@ -7,11 +7,11 @@ from __future__ import annotations
 
 import datetime as dt
 import functools
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any
 
 import typer
+from quantilica.cli.discovery import DiscoveryFailure, DiscoverySpec
 from quantilica.cli.sdk import CheckPlanItem, FetcherApp
 from quantilica.cli.ui import get_console, setup_rich_logging
 from quantilica.core.ftp import FtpClient
@@ -58,34 +58,11 @@ ALIASES: dict[str, list[str]] = {
 }
 
 
-LISTING_ERROR_TYPE = "listing-error"
-# Mesmo valor de ``quantilica.cli.sdk.LISTING_ERROR_REASON`` (host >= 0.30.1), que
-# conta o item como erro no ``sync --from-plan``; definido aqui para não exigir
-# o nome do host mais novo.
-LISTING_ERROR_REASON = "listing-error"
-# Verdadeiro só dentro do ``check`` (ver ``_tolerar_falha_de_descoberta``): lá cada
-# dataset cuja descoberta falhou vira uma entrada sentinela, que o ``check_entry``
-# devolve como ``skip-unavailable``/``listing-error``. No ``sync`` direto a falha
-# vira o erro ``descoberta:<dataset>`` do ``download_datasets``.
-_TOLERANT_LISTING = False
-
 _DOCS_LISTERS = {
     "caged": list_caged_docs,
     "novo-caged": list_caged_2020_docs,
     "rais": list_rais_docs,
 }
-
-
-@dataclass(frozen=True)
-class DiscoveryFailure:
-    """Um dataset (ou a documentação dele) cuja listagem falhou."""
-
-    group: str
-    #: id do dataset (``caged-2020-for``) ou ``<grupo>-docs``.
-    item: str
-    url: str
-    error: str
-    error_class: str
 
 
 def list_group(group: str) -> tuple[list[dict[str, Any]], list[DiscoveryFailure]]:
@@ -116,6 +93,8 @@ def list_group(group: str) -> tuple[list[dict[str, Any]], list[DiscoveryFailure]
                     url=f"ftp://{FTP_HOST}",
                     error=str(exc),
                     error_class=type(exc).__name__,
+                    # o plano do ``check`` lista a falha pelo dataset
+                    dataset=item,
                 )
             )
 
@@ -147,6 +126,11 @@ def pdet_list_datasets(group: str) -> list[dict[str, Any]]:
             "; ".join(f"{f.item}: {f.error_class}: {f.error}" for f in failures)
         )
     return entries
+
+
+def _entradas_do_grupo(group: str) -> list[dict[str, Any]]:
+    """As entradas do grupo, sem levantar pela falha de um dataset (``list``)."""
+    return list_group(group)[0]
 
 
 def pdet_path_builder(
@@ -186,72 +170,7 @@ def pdet_path_builder(
     return output_dir / (entry.get("id") or "unknown.bin")
 
 
-def _sentinela(falha: DiscoveryFailure) -> dict[str, Any]:
-    """Entrada sentinela de uma descoberta que falhou (vai ao plano do ``check``)."""
-    return {
-        "id": f"{LISTING_ERROR_TYPE}:{falha.group}:{falha.item}",
-        "group": falha.item,
-        "dataset": falha.item,
-        "url": falha.url,
-        "type": LISTING_ERROR_TYPE,
-        "error": falha.error,
-        "error_class": falha.error_class,
-    }
-
-
-class PdetApp(FetcherApp):
-    """``FetcherApp`` do PDET.
-
-    Faz a falha de descoberta (diretório do FTP recusado, formato do LIST ou nomes de
-    arquivo que mudaram) aparecer: sem isso o dataset virava lista vazia e o ``sync``
-    saía 0.
-
-    - ``sync`` direto: soma ao resultado um erro ``descoberta:<dataset>`` por falha
-      (saída 3 se algo baixou, 1 se nada baixou); os demais datasets seguem.
-    - ``check``: cada falha vira um item ``skip-unavailable``/``listing-error`` do
-      plano (o ``check`` sai 0 e grava o plano dos demais); o ``sync --from-plan``
-      do host (``quantilica-cli`` 0.30.1) conta o item como erro.
-    """
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        #: grupo -> falhas de descoberta vistas ao listar os grupos pedidos.
-        self._falhas_descoberta: dict[str, list[DiscoveryFailure]] = {}
-        self.list_datasets = self.listar_grupo
-
-    def listar_grupo(self, group: str) -> list[dict[str, Any]]:
-        """Lista o grupo e registra as falhas de descoberta dele."""
-        entries, falhas = list_group(group)
-        if not falhas:
-            self._falhas_descoberta.pop(group, None)
-        elif _TOLERANT_LISTING:
-            entries = [*entries, *(_sentinela(f) for f in falhas)]
-        else:
-            self._falhas_descoberta[group] = falhas
-        return entries
-
-    def download_datasets(
-        self,
-        entries: list[dict[str, Any]],
-        output_dir: Path,
-        workers: int = 4,
-        *,
-        force: bool = False,
-    ) -> tuple[int, int, list[tuple[str, str]]]:
-        """Baixa as entradas e soma, aos erros, as falhas de descoberta pendentes."""
-        pendentes, self._falhas_descoberta = self._falhas_descoberta, {}
-        downloaded, total, errors = super().download_datasets(
-            entries, output_dir, workers, force=force
-        )
-        erros = [
-            (f"descoberta:{f.item}", f"{f.error_class}: {f.error}")
-            for grupo in sorted(pendentes)
-            for f in pendentes[grupo]
-        ]
-        return downloaded, total + len(erros), [*errors, *erros]
-
-
-fetcher = PdetApp(
+fetcher = FetcherApp(
     name="pdet-fetcher",
     help="Microdados do PDET (CAGED, RAIS).",
     info=FetcherInfo(
@@ -268,12 +187,22 @@ fetcher = PdetApp(
     ),
     groups_dict=GROUPS,
     aliases_dict=ALIASES,
-    list_datasets=pdet_list_datasets,
+    list_datasets=_entradas_do_grupo,
     path_builder=pdet_path_builder,
     default_output=_DEFAULT_OUTPUT,
     client=FtpClient(FTP_HOST),
     freshness_policy=FreshnessPolicy.HEAD_OR_MANIFEST,
 )
+
+
+def _erro_do_sync(falha: DiscoveryFailure) -> tuple[str, str]:
+    """Um erro ``descoberta:<dataset>`` por falha."""
+    return f"descoberta:{falha.item}", f"{falha.error_class}: {falha.error}"
+
+
+# Diretório do FTP recusado, formato do LIST ou nomes que mudaram: sem o gancho o
+# dataset virava lista vazia e o ``sync`` saía 0.
+fetcher.discovery_report(DiscoverySpec(listing=list_group, error_for=_erro_do_sync))
 
 app = fetcher.app
 
@@ -373,23 +302,6 @@ def _pdet_check_entry(entry: dict[str, Any], output_dir: Path) -> CheckPlanItem:
         entry.get("group") or entry.get("dataset") or entry.get("id") or "datasets"
     )
     eid = str(entry.get("id", "unknown"))
-    if entry.get("type") == LISTING_ERROR_TYPE:
-        # Sobrevive à reclassificação do plano (``skip-unavailable`` é mantido) e é
-        # contado como erro pelo ``sync --from-plan`` do host.
-        return CheckPlanItem(
-            dataset=dataset,
-            id=eid,
-            url=str(entry.get("url", "")),
-            partition=None,
-            local_path="",
-            remote_etag=None,
-            remote_last_modified=None,
-            remote_size=None,
-            local_exists=False,
-            action="skip-unavailable",
-            reason=LISTING_ERROR_REASON,
-            entry=dict(entry),
-        )
     partition = entry.get("partition")
     try:
         local = pdet_path_builder(output_dir, entry, None)
@@ -434,32 +346,6 @@ def _pdet_check_entry(entry: dict[str, Any], output_dir: Path) -> CheckPlanItem:
 fetcher.check_entry = _pdet_check_entry  # type: ignore[method-assign]
 fetcher.entry_from_plan = _entry_from_plan_dict  # type: ignore[method-assign]
 
-
-def _tolerar_falha_de_descoberta(callback: Any) -> Any:
-    """Roda o ``check`` do host com a falha de descoberta tolerada.
-
-    O ``check`` é a primeira etapa da coleta em modo de plano: se um dataset cujo
-    diretório mudou de formato ou de nomes derrubasse o ``check``, não haveria plano
-    e a coleta cairia no ``sync`` completo. Com a tolerância, a falha vira um item
-    ``skip-unavailable``/``listing-error``; o plano dos demais datasets é gravado e
-    o ``sync --from-plan`` conta a falha nos erros (saída 3 ou 1).
-    """
-
-    @functools.wraps(callback)
-    def _wrapper(*args: Any, **kwargs: Any) -> Any:
-        global _TOLERANT_LISTING
-        anterior, _TOLERANT_LISTING = _TOLERANT_LISTING, True
-        try:
-            return callback(*args, **kwargs)
-        finally:
-            _TOLERANT_LISTING = anterior
-
-    return _wrapper
-
-
-for _info in fetcher.app.registered_commands:
-    if _info.name == "check" and _info.callback is not None:
-        _info.callback = _tolerar_falha_de_descoberta(_info.callback)
 
 # Datasets reconhecidos pelo extrator de colunas.
 _DATASETS = {

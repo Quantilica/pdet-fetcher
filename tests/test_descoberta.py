@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import datetime as dt
+import ftplib
 import json
 import logging
 from pathlib import Path
 from typing import Any
 
 import pytest
-from quantilica.cli import sdk
+from quantilica.cli import discovery, sdk
 from quantilica.cli.sdk import CheckPlanItem, FetcherApp
 from typer.testing import CliRunner
 
@@ -49,7 +50,7 @@ class _FakeFtp:
 def estado_limpo(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(fetch, "_list_files_cache", {})
     fetch._unrecognized.clear()
-    plugin.fetcher._falhas_descoberta.clear()
+    plugin.fetcher.discovery.pending.clear()
 
 
 def _lista_com(monkeypatch: pytest.MonkeyPatch, lines: list[str]) -> None:
@@ -339,7 +340,7 @@ def test_check_com_falha_sai_0_e_grava_o_item_no_plano(
     assert erro["entry"]["error_class"] == "ListingError"
     assert "novo-caged-for" in erro["entry"]["error"]
     assert any(i["action"] == "download" for i in itens)  # plano dos demais
-    assert plugin.fetcher._falhas_descoberta == {}
+    assert plugin.fetcher.discovery.pending == {}
 
 
 @host_conta_listing_error
@@ -373,16 +374,75 @@ def test_tolerancia_so_vale_dentro_do_check(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _com_listagem(monkeypatch, _listagem(for_="CAGED_FOR_2025_01.7z"))
-    assert plugin._TOLERANT_LISTING is False
     _check(tmp_path, "novo-caged")
-    assert plugin._TOLERANT_LISTING is False  # restaurada
-    entradas = plugin.fetcher.listar_grupo("novo-caged")
+    entradas = discovery.list_group(plugin.fetcher, "novo-caged", tolerant=False)
     assert all(e.get("type") != "listing-error" for e in entradas)
 
 
 def test_check_entry_sentinela_e_serializavel(tmp_path: Path) -> None:
-    falha = plugin.DiscoveryFailure("rais", "rais-vinculos", "ftp://x", "causa", "E")
-    item = plugin._pdet_check_entry(plugin._sentinela(falha), tmp_path)
+    falha = discovery.DiscoveryFailure(
+        group="rais",
+        item="rais-vinculos",
+        url="ftp://x",
+        error="causa",
+        error_class="E",
+        dataset="rais-vinculos",
+    )
+    sentinela = discovery.sentinel(falha)
+    (item,) = plugin.fetcher.check_datasets([sentinela], tmp_path).items
     assert isinstance(item, CheckPlanItem)
+    assert item.dataset == "rais-vinculos"
     assert (item.action, item.reason) == ("skip-unavailable", "listing-error")
     json.dumps(item.entry)
+
+
+@pytest.mark.parametrize("comando", ["sync", "pipeline"])
+@pytest.mark.parametrize("total", [False, True])
+def test_dry_run_com_falha_de_descoberta_sai_1(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    download_simulado: list[str],
+    comando: str,
+    total: bool,
+) -> None:
+    listing = _listagem(for_="CAGED_FOR_2025_01.7z")
+    if total:
+        listing[_ROOT] = [_entry("ano-2025", None)]
+    _com_listagem(monkeypatch, listing)
+    resumo = tmp_path / "resumo.json"
+    res = runner.invoke(
+        plugin.app,
+        [
+            comando,
+            "novo-caged",
+            "-o",
+            str(tmp_path / "bruto"),
+            "--dry-run",
+            "--summary-json",
+            str(resumo),
+        ],
+    )
+    assert res.exit_code == 1, res.output
+    ids = {e["id"] for e in json.loads(resumo.read_text())["errors"]}
+    assert "descoberta:novo-caged-for" in ids
+    assert download_simulado == []
+
+
+@pytest.mark.parametrize("total", [False, True])
+def test_list_com_falha_de_descoberta_sai_0(
+    monkeypatch: pytest.MonkeyPatch, total: bool
+) -> None:
+    """O ``list`` mostra o que conseguiu listar, sem levantar."""
+    listing = _listagem(for_="CAGED_FOR_2025_01.7z")
+    if total:
+        listing = {}
+
+    def lista(directory: str) -> list[dict]:
+        if directory not in listing:
+            raise ftplib.error_perm("550 diretório inexistente")
+        return listing[directory]
+
+    monkeypatch.setattr(fetch, "list_files", lista)
+    res = runner.invoke(plugin.app, ["list"])
+    assert res.exit_code == 0, res.output
+    assert res.exception is None
